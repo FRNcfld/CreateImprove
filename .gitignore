@@ -43,3 +43,6 @@ repo/
 /临时/
 /开发工具/
 /开发文档/
+
+### Code graph ###
+.codegraph/
