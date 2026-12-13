@@ -2,7 +2,8 @@
   "required": true,
   "minVersion": "0.8",
   "package": "com.molox.createimp.mixin",
-  "compatibilityLevel": "JAVA_21",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "createimp.refmap.json",
   "mixins": [
     "MixinAbstractContainerMenu",
     "MixinClipboardScreen",
@@ -18,30 +19,20 @@
     "MixinPackagerBlock",
     "MixinPackagerBlockEntity",
     "MixinPackagerArrivalDedup",
-    "MixinFluidPackagerArrivalDedup",
     "MixinPackageOrderRequestPacket",
     "MixinLogisticsManager",
     "MixinLogisticalStockRequestPacket",
     "MixinInventorySummaryTemplateGuard",
-    "MixinPackagerFluidCache",
     "MixinStockKeeperRequestScreen",
     "MixinStockKeeperTransferHandler",
     "StockKeeperCategoryEntryAccessor",
     "MixinStockTickerInteractionHandler",
     "MixinRedstoneRequesterBlockEntity",
-    "MixinRedstoneRequesterScreen",
-    "MixinItemTunablePortableTickerAccess",
-    "PhantomCategoryEntryAccessor",
-    "MixinTunablePortableTickerScreen",
-    "MixinSimulatedTypewriterBlockEntity",
-    "MixinSimulatedTypewriterMenu"
+    "MixinRedstoneRequesterScreen"
   ],
   "client": [
     "MixinAbstractSimiContainerScreenControllerText",
-    "MixinLinkedControllerTextScreen",
-    "MixinSimulatedTypewriterScreen",
-    "MixinSimulatedKeyWidgetText",
-    "MixinSimulatedKeyEditorScreenText"
+    "MixinLinkedControllerTextScreen"
   ],
   "injectors": {
     "defaultRequire": 1

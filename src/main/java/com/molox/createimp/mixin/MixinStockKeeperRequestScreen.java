@@ -1,13 +1,9 @@
 package com.molox.createimp.mixin;
 
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.molox.createimp.CreateImp;
 import com.molox.createimp.CreateImpConfig;
-import com.molox.createimp.compat.fluidlogistics.FluidLogisticsCompat;
-import com.molox.createimp.compat.fluidlogistics.TemplateFluidDisplayHelper;
 import com.molox.createimp.block.work_warehouse.WorkWarehouseNetworkHelper;
 import com.molox.createimp.client.ClientWorkWarehouseAvailabilityCache;
 import com.molox.createimp.client.TemplateOrderTooltipHandler;
@@ -24,18 +20,14 @@ import com.simibubi.create.content.logistics.stockTicker.StockTickerBlockEntity;
 import com.simibubi.create.foundation.gui.AllGuiTextures;
 import com.simibubi.create.foundation.utility.CreateLang;
 import net.createmod.catnip.data.Couple;
-import net.createmod.catnip.gui.element.GuiGameElement;
 import net.minecraft.ChatFormatting;
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
-import org.joml.Matrix4f;
-import org.joml.Vector4f;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -52,20 +44,6 @@ import java.util.UUID;
 
 @Mixin(value = StockKeeperRequestScreen.class, priority = 500, remap = false)
 public abstract class MixinStockKeeperRequestScreen implements StockKeeperRequestScreenInvoker {
-
-    // ==== 流体模板悬浮裁剪手动校准区 ====
-    // 非悬浮状态的裁剪窗口用当前变换直接算，跟非悬浮时的原有表现完全一致；
-    // 悬浮状态不再信任变换矩阵里悬浮缩放那部分算出来的结果，而是在非悬浮
-    // 裁剪框的基础上，宽、高各增长 FLUID_TEMPLATE_HOVER_GROWTH 像素，中心点
-    // 在非悬浮中心的基础上偏移 (FLUID_TEMPLATE_HOVER_CENTER_OFFSET_X,
-    // FLUID_TEMPLATE_HOVER_CENTER_OFFSET_Y) 像素——实机看偏了就直接改这两个
-    // 偏移量，正数分别代表往右、往下偏。
-    @Unique
-    private static final float FLUID_TEMPLATE_HOVER_GROWTH = 3.0f;
-    @Unique
-    private static final float FLUID_TEMPLATE_HOVER_CENTER_OFFSET_X = 0.0f;
-    @Unique
-    private static final float FLUID_TEMPLATE_HOVER_CENTER_OFFSET_Y = 0.0f;
 
     @Unique
     private static final ResourceLocation TEMPLATE_SLOT_BG =
@@ -634,153 +612,12 @@ public abstract class MixinStockKeeperRequestScreen implements StockKeeperReques
         pose.popPose();
     }
 
-    /**
-     * 判断这一条展示条目是不是"监测流体的模板令牌"：必须先是模板令牌，
-     * 且流体包裹已安装（未安装时模板不可能监测到流体过滤物，这里的判断
-     * 只是双重保险），且令牌对应的展示物本身是流体包裹的虚拟流体过滤物。
-     */
-    @Unique
-    private static boolean createimp$isFluidTemplateEntry(ItemStack stack) {
-        if (!TemplateOrderTokenHelper.isToken(stack)) {
-            return false;
-        }
-        if (!FluidLogisticsCompat.isLoaded()) {
-            return false;
-        }
-        TemplateOrderTarget target = TemplateOrderTokenHelper.getTarget(stack);
-        return target != null && TemplateFluidDisplayHelper.isVirtualFluidDisplay(target.display());
-    }
-
-    /**
-     * 样式1（背景样式）下，流体包裹的虚拟流体压缩罐物品自己的图标渲染会
-     * 铺满整个 16x16 图标区域，把下面刚画好的模板背景贴图整个遮住。
-     * <p>
-     * 反编译确认原版 {@code renderItemEntry} 画图标那一句是：
-     * <pre>
-     * GuiGameElement.of(stackWithCount).render(graphics);
-     * </pre>
-     * 用 {@code @WrapOperation} 包住这一句调用，在渲染前后分别
-     * {@code enableScissor}/{@code disableScissor}，达到"裁剪图标"的效果。
-     * <p>
-     * 非悬浮状态：直接用当前姿态矩阵，把本地坐标 (MARGIN,MARGIN) 和
-     * (16-MARGIN,16-MARGIN) 投影成屏幕坐标，作为裁剪范围——这跟非悬浮时
-     * 原本的表现完全一致，没有改动。
-     * <p>
-     * 悬浮状态：之前几版都是想办法推导"悬浮时图标真实缩放中心在哪"，反复
-     * 验证都跟实机表现对不上，不再猜了。这里改成纯粹的经验做法：先按上面
-     * 同一套本地坐标算出"如果不悬浮，这一帧应该是什么样子"（用悬浮系数把
-     * 当前矩阵的缩放部分除掉，还原出非悬浮时的框，公式推导见下），然后在
-     * 这个非悬浮框的基础上，宽、高各增长 {@code FLUID_TEMPLATE_HOVER_GROWTH}
-     * 像素，中心点整体偏移 ({@code FLUID_TEMPLATE_HOVER_CENTER_OFFSET_X},
-     * {@code FLUID_TEMPLATE_HOVER_CENTER_OFFSET_Y})——这两个偏移量放在类最
-     * 开头，实机对不上就直接改这两个数字。
-     * <p>
-     * 【还原非悬浮框的公式】原版对图标做缩放用的轴心是本地坐标 (9,9)，这个
-     * 点的屏幕投影位置 pivotScreen 不随缩放倍数变化（缩放轴心本身不动）。
-     * 设当前矩阵对某点 P 的投影为 mat(P)，悬浮缩放系数为 h（悬浮时 1.075，
-     * 不悬浮时 1.0），则有：mat(P) = pivotScreen + h × (matRest(P) - pivotScreen)，
-     * 也就是 matRest(P) = pivotScreen + (mat(P) - pivotScreen) / h。不悬浮时
-     * h=1，matRest(P) 直接等于 mat(P)，跟"非悬浮状态直接用当前矩阵"这一条
-     * 是同一回事，写成统一公式只是为了悬浮、非悬浮共用一套代码。
-     * <p>
-     * {@code GuiGraphics} 内部的裁剪范围是一个真正的栈（{@code ScissorStack}），
-     * {@code enableScissor}/{@code disableScissor} 分别对应入栈/出栈，出栈后
-     * 会恢复外层原有的裁剪范围（这里是仓管列表本身的滚动裁剪区），不会把
-     * 外层裁剪整个关掉，可以放心嵌套使用。
-     */
-    @Unique
-    private static final float FLUID_TEMPLATE_CROP_MARGIN = 1.0f;
-    @Unique
-    private static final float FLUID_TEMPLATE_HOVER_SCALE = 1.075f;
-
-    @WrapOperation(method = "renderItemEntry", at = @At(value = "INVOKE",
-            target = "Lnet/createmod/catnip/gui/element/GuiGameElement$GuiRenderBuilder;render(Lnet/minecraft/client/gui/GuiGraphics;)V"))
-    private void createimp$clipFluidTemplateIcon(GuiGameElement.GuiRenderBuilder instance, GuiGraphics graphics,
-                                                 Operation<Void> original,
-                                                 @Local(argsOnly = true) BigItemStack entry,
-                                                 @Local(argsOnly = true, ordinal = 0) boolean isStackHovered) {
-        if (createimp$isStyle2() || !createimp$isFluidTemplateEntry(entry.stack)) {
-            original.call(instance, graphics);
-            return;
-        }
-        Matrix4f mat = new Matrix4f(graphics.pose().last().pose());
-        Vector4f pivot = mat.transform(new Vector4f(9.0f, 9.0f, 0.0f, 1.0f));
-        Vector4f hoverTopLeft = mat.transform(new Vector4f(FLUID_TEMPLATE_CROP_MARGIN, FLUID_TEMPLATE_CROP_MARGIN, 0.0f, 1.0f));
-        Vector4f hoverBottomRight = mat.transform(new Vector4f(16.0f - FLUID_TEMPLATE_CROP_MARGIN, 16.0f - FLUID_TEMPLATE_CROP_MARGIN, 0.0f, 1.0f));
-
-        float h = isStackHovered ? FLUID_TEMPLATE_HOVER_SCALE : 1.0f;
-        float restLeft = pivot.x() + (hoverTopLeft.x() - pivot.x()) / h;
-        float restTop = pivot.y() + (hoverTopLeft.y() - pivot.y()) / h;
-        float restRight = pivot.x() + (hoverBottomRight.x() - pivot.x()) / h;
-        float restBottom = pivot.y() + (hoverBottomRight.y() - pivot.y()) / h;
-
-        float x0f;
-        float y0f;
-        float x1f;
-        float y1f;
-        if (!isStackHovered) {
-            x0f = restLeft;
-            y0f = restTop;
-            x1f = restRight;
-            y1f = restBottom;
-        } else {
-            float centerX = (restLeft + restRight) / 2.0f + FLUID_TEMPLATE_HOVER_CENTER_OFFSET_X;
-            float centerY = (restTop + restBottom) / 2.0f + FLUID_TEMPLATE_HOVER_CENTER_OFFSET_Y;
-            // 这里传入 GROWTH/2 而不是 GROWTH：实机测试反馈过，按 GROWTH
-            // 直接算，最终视觉增长量是设定值的 2 倍，这里先除以 2 校准过，
-            // 使得 FLUID_TEMPLATE_HOVER_GROWTH 这个常量的取值本身就等于
-            // 玩家在游戏里实际看到的宽、高增长像素数。
-            float halfWidth = (restRight - restLeft + FLUID_TEMPLATE_HOVER_GROWTH / 2.0f) / 2.0f;
-            float halfHeight = (restBottom - restTop + FLUID_TEMPLATE_HOVER_GROWTH / 2.0f) / 2.0f;
-            x0f = centerX - halfWidth;
-            y0f = centerY - halfHeight;
-            x1f = centerX + halfWidth;
-            y1f = centerY + halfHeight;
-        }
-
-        int x0 = Math.round(Math.min(x0f, x1f));
-        int y0 = Math.round(Math.min(y0f, y1f));
-        int x1 = Math.round(Math.max(x0f, x1f));
-        int y1 = Math.round(Math.max(y0f, y1f));
-        graphics.enableScissor(x0, y0, x1, y1);
-        original.call(instance, graphics);
-        graphics.disableScissor();
-    }
-
-
     @WrapWithCondition(method = "renderItemEntry", at = @At(value = "INVOKE",
             target = "Lcom/simibubi/create/content/logistics/stockTicker/StockKeeperRequestScreen;drawItemCount(Lnet/minecraft/client/gui/GuiGraphics;II)V"))
     private boolean createimp$hideTemplateItemCount(StockKeeperRequestScreen self, GuiGraphics graphics, int count, int customCount,
                                                     @Local(argsOnly = true) BigItemStack entry,
                                                     @Local(argsOnly = true, ordinal = 1) boolean isRenderingOrders) {
-        if (!TemplateOrderTokenHelper.isToken(entry.stack)) {
-            return true;
-        }
-        if (isRenderingOrders) {
-            // 请求栏里普通物品模板保留原版数字角标（表示请求了几份模板）；
-            // 流体模板改成流体格式，由下面 createimp$drawFluidOrderBadge 接手画。
-            return !createimp$isFluidTemplateEntry(entry.stack);
-        }
-        return false;
-    }
-
-    /**
-     * 请求栏里的流体模板角标：Create 原版 {@code renderItemEntry} 在请求栏
-     * 场景下 {@code customCount} 就是原始的 {@code entry.count}（跳过了主
-     * 列表那段"减去已请求数量"的调整），所以这里直接用 {@code entry.count}
-     * 本身即可，不需要另外拿 {@code customCount} 局部变量。
-     */
-    @Inject(method = "renderItemEntry", at = @At("TAIL"))
-    private void createimp$drawFluidOrderBadge(GuiGraphics graphics, float scale, BigItemStack entry,
-                                               boolean isStackHovered, boolean isRenderingOrders, CallbackInfo ci) {
-        if (!isRenderingOrders || !createimp$isFluidTemplateEntry(entry.stack) || entry.count <= 1) {
-            return;
-        }
-        PoseStack pose = graphics.pose();
-        pose.pushPose();
-        pose.translate(0.0, 0.0, 200.0);
-        TemplateFluidDisplayHelper.renderFluidAmountBadge(graphics, entry.count);
-        pose.popPose();
+        return !TemplateOrderTokenHelper.isToken(entry.stack) || isRenderingOrders;
     }
 
     /**
@@ -876,13 +713,7 @@ public abstract class MixinStockKeeperRequestScreen implements StockKeeperReques
         PoseStack pose = graphics.pose();
         pose.pushPose();
         pose.translate(0.0, 0.0, 250.0);
-        if (FluidLogisticsCompat.isLoaded() && TemplateFluidDisplayHelper.isVirtualFluidDisplay(target.display())) {
-            if (liveCustom > 0) {
-                TemplateFluidDisplayHelper.renderFluidAmountBadge(graphics, liveCustom);
-            }
-        } else {
-            this.drawItemCount(graphics, liveStock, liveCustom);
-        }
+        this.drawItemCount(graphics, liveStock, liveCustom);
         pose.popPose();
     }
 
@@ -912,11 +743,6 @@ public abstract class MixinStockKeeperRequestScreen implements StockKeeperReques
      */
     @Unique
     private static int createimp$templateTransferStep(ItemStack stack, boolean orderBar) {
-        if (createimp$isFluidTemplateEntry(stack)) {
-            return orderBar
-                    ? TemplateFluidDisplayHelper.orderBarFluidStep(Screen.hasShiftDown(), Screen.hasControlDown())
-                    : TemplateFluidDisplayHelper.stockKeeperFluidStep(Screen.hasShiftDown(), Screen.hasControlDown());
-        }
         return Screen.hasShiftDown() ? stack.getMaxStackSize() : (Screen.hasControlDown() ? 10 : 1);
     }
 
@@ -1036,22 +862,6 @@ public abstract class MixinStockKeeperRequestScreen implements StockKeeperReques
     }
 
     /**
-     * 分离模式下，流体模板走的是 Create 原版自己的点击/滚轮下单逻辑（不再
-     * 被流包接管），但原版的单次步进是按"物品个数"设计的（无修饰键=1，
-     * Ctrl=10，Shift=物品堆叠上限），对流体模板来说单位是 mB，"+1"等于每次
-     * 只加 1mB，几乎不可用。这里专门接管流体模板的点击/滚轮，步进按
-     * {@code orderClicked}（是否点在请求栏本身）分别使用流包对应的两套
-     * 步进规则，其余逻辑照抄原版 {@code mouseClicked}/{@code mouseScrolled}
-     * 对应分支，行为完全一致，只是步进数值不同。
-     * <p>
-     * 【为什么请求栏部分不排除合并模式】上面两个方法（
-     * {@code createimp$handleMergedTemplateClick}/{@code Scroll}）只处理了
-     * 合并模式下"库存列表"里的模板条目，从来没处理过请求栏本身——这里按
-     * {@code orderClicked} 单独判断：点的是库存列表且当前是合并模式，交给
-     * 上面两个方法处理，这里跳过；点的是请求栏本身，不管合并/分离模式，
-     * 都统一在这里处理。
-     */
-    /**
      * 剪贴板模式（拿剪贴板打开仓管）下，原版 {@code getHoveredSlot} 被
      * {@code isSchematicListMode()} 短路导致请求栏槽位交互全部失效；这里手动
      * 解析请求栏命中，让模板订单可以右键减少/左键增加/中键补一份（减到 0
@@ -1143,120 +953,6 @@ public abstract class MixinStockKeeperRequestScreen implements StockKeeperReques
         }
     }
 
-    @Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
-    private void createimp$handleFluidTemplateOrderClick(double mouseX, double mouseY, int button,
-                                                         CallbackInfoReturnable<Boolean> cir) {
-        if (button != 0 && button != 1) {
-            return;
-        }
-        Couple<Integer> hovered = this.getHoveredSlot((int) mouseX, (int) mouseY);
-        if (hovered == this.noneHovered) {
-            return;
-        }
-        int categoryIndex = hovered.getFirst();
-        int itemIndex = hovered.getSecond();
-        boolean orderClicked = categoryIndex == -1;
-        if (!orderClicked && createimp$isMergeMode()) {
-            return;
-        }
-        BigItemStack entry;
-        if (orderClicked) {
-            if (itemIndex < 0 || itemIndex >= this.itemsToOrder.size()) {
-                return;
-            }
-            entry = this.itemsToOrder.get(itemIndex);
-        } else if (categoryIndex == -2) {
-            return;
-        } else {
-            if (categoryIndex < 0 || categoryIndex >= this.displayedItems.size()) {
-                return;
-            }
-            List<BigItemStack> bucket = this.displayedItems.get(categoryIndex);
-            if (itemIndex < 0 || itemIndex >= bucket.size()) {
-                return;
-            }
-            entry = bucket.get(itemIndex);
-        }
-        if (!createimp$isFluidTemplateEntry(entry.stack)) {
-            return;
-        }
-        cir.setReturnValue(true);
-        int transfer = createimp$templateTransferStep(entry.stack, orderClicked);
-        BigItemStack existingOrder = orderClicked ? entry : this.getOrderForItem(entry.stack);
-        if (existingOrder == null) {
-            if (button == 1 || this.itemsToOrder.size() >= 9) {
-                return;
-            }
-            existingOrder = new BigItemStack(entry.stack.copyWithCount(1), 0);
-            this.itemsToOrder.add(existingOrder);
-        }
-        int current = existingOrder.count;
-        if (button == 1 || orderClicked) {
-            existingOrder.count = current - transfer;
-            if (existingOrder.count <= 0) {
-                this.itemsToOrder.remove(existingOrder);
-            }
-            return;
-        }
-        existingOrder.count = current + Math.min(transfer, entry.count - current);
-    }
-
-    @Inject(method = "mouseScrolled", at = @At("HEAD"), cancellable = true)
-    private void createimp$handleFluidTemplateOrderScroll(double mouseX, double mouseY, double scrollX, double scrollY,
-                                                          CallbackInfoReturnable<Boolean> cir) {
-        Couple<Integer> hovered = this.getHoveredSlot((int) mouseX, (int) mouseY);
-        if (hovered == this.noneHovered) {
-            return;
-        }
-        int categoryIndex = hovered.getFirst();
-        int itemIndex = hovered.getSecond();
-        boolean orderClicked = categoryIndex == -1;
-        if (!orderClicked && createimp$isMergeMode()) {
-            return;
-        }
-        BigItemStack entry;
-        if (orderClicked) {
-            if (itemIndex < 0 || itemIndex >= this.itemsToOrder.size()) {
-                return;
-            }
-            entry = this.itemsToOrder.get(itemIndex);
-        } else if (categoryIndex == -2) {
-            return;
-        } else {
-            if (categoryIndex < 0 || categoryIndex >= this.displayedItems.size()) {
-                return;
-            }
-            List<BigItemStack> bucket = this.displayedItems.get(categoryIndex);
-            if (itemIndex < 0 || itemIndex >= bucket.size()) {
-                return;
-            }
-            entry = bucket.get(itemIndex);
-        }
-        if (!createimp$isFluidTemplateEntry(entry.stack)) {
-            return;
-        }
-        cir.setReturnValue(true);
-        boolean remove = scrollY < 0;
-        int transfer = createimp$templateTransferStep(entry.stack, orderClicked);
-        BigItemStack existingOrder = orderClicked ? entry : this.getOrderForItem(entry.stack);
-        if (existingOrder == null) {
-            if (this.itemsToOrder.size() >= 9 || remove) {
-                return;
-            }
-            existingOrder = new BigItemStack(entry.stack.copyWithCount(1), 0);
-            this.itemsToOrder.add(existingOrder);
-        }
-        int current = existingOrder.count;
-        if (remove) {
-            existingOrder.count = current - transfer;
-            if (existingOrder.count <= 0) {
-                this.itemsToOrder.remove(existingOrder);
-            }
-            return;
-        }
-        existingOrder.count = current + Math.min(transfer, entry.count - current);
-    }
-
     @Unique
     private void createimp$adjustOrder(ItemStack referenceStack, int delta) {
         if (delta == 0) {
@@ -1276,46 +972,4 @@ public abstract class MixinStockKeeperRequestScreen implements StockKeeperReques
         }
     }
 
-    /**
-     * 请求栏悬浮流体模板时，补一行"实际详细请求量"，跟流包给真实流体库存
-     * 悬浮请求栏时加的那一行是同一个效果（只是数字含义换成模板令牌的
-     * 请求量），用的也是流包同一个精确格式化方法。
-     * <p>
-     * 【为什么用 WrapOperation 而不是 Redirect】流包自己对这同一处
-     * {@code GuiGraphics.renderTooltip} 调用已经打了一个 {@code @Redirect}
-     * （用来给它自己的真实流体库存补详细请求量提示），一个调用点只能有一个
-     * 普通 {@code @Redirect}，两边都写会冲突。MixinExtras 的
-     * {@code @WrapOperation} 是专门设计成可以跟别的模组（包括普通
-     * {@code @Redirect}）叠在同一个调用点上而不冲突的机制，流包自己另一处
-     * 也在用 MixinExtras 的 {@code @WrapOperation}（见 {@code LogisticsManagerMixin}），
-     * 说明这套机制在这个模组加载环境里是正常工作的。这里只处理"物品是我们
-     * 自己的流体模板令牌"这一种情况，不满足条件时原样调用
-     * {@code operation.call(...)}，交给原本该处理这个调用的一方（流包的
-     * Redirect 或者原版本身）处理，不影响任何其他情况。
-     */
-    @WrapOperation(method = "renderForeground", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/gui/GuiGraphics;renderTooltip(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;II)V"))
-    private void createimp$fluidTemplateOrderTooltip(GuiGraphics graphics, Font font, ItemStack stack, int mouseX, int mouseY,
-                                                     Operation<Void> operation) {
-        if (!createimp$isFluidTemplateEntry(stack)) {
-            operation.call(graphics, font, stack, mouseX, mouseY);
-            return;
-        }
-        Couple<Integer> hovered = this.getHoveredSlot(mouseX, mouseY);
-        if (hovered == this.noneHovered || hovered.getFirst() != -1) {
-            operation.call(graphics, font, stack, mouseX, mouseY);
-            return;
-        }
-        int itemIndex = hovered.getSecond();
-        if (itemIndex < 0 || itemIndex >= this.itemsToOrder.size()) {
-            operation.call(graphics, font, stack, mouseX, mouseY);
-            return;
-        }
-        BigItemStack orderEntry = this.itemsToOrder.get(itemIndex);
-        List<Component> lines = new ArrayList<>();
-        lines.add(stack.getHoverName());
-        lines.add(CreateLang.text("x" + TemplateFluidDisplayHelper.formatPreciseAmount(orderEntry.count))
-                .style(ChatFormatting.DARK_GRAY).component());
-        graphics.renderComponentTooltip(font, lines, mouseX, mouseY);
-    }
 }

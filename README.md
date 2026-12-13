@@ -153,15 +153,3 @@ Allows players to right-click Packages inside inventory or any container GUI to 
 
 The contents will first fill the current container or inventory, then the hotbar. If there is insufficient space, items will be dropped at the player's feet.
 
-### **Compatibilities**
-Added compatibility with [Create: Fluid Logistics](https://modrinth.com/mod/createfluidlogistic), enabling fluids to participate in template production and allowing players to create Fluid Templates. Work Warehouses can receive and send fluid packages via their attached Packager or the Packager of the connected storage, without requiring an additional Fluid Packager. The outgoing address filter for Packagers also applies to Fluid Packagers. Scrap Buckets can now use a Fluid Packager to unpack fluids and destroy them.The hand pointer from Create: Fluid Logistics can be used on the Batch Mechanical Crafter.
-
-Added compatibility with [Create: Phantom](https://modrinth.com/mod/createphantom), allowing the tunable portable ticker from Phantom Logistics to see and request templates. Fluid Templates are also supported.
-
-Added compatibility with [Create: Extra Gauges](https://modrinth.com/mod/extra-gauges), enabling Template Panels to configure Mechanical Crafting recipes larger than 3x3 and participate normally in template production.
-
-Added compatibility with [Create: Additional Logistics](https://modrinth.com/mod/create-additional-logistics), ensuring that the Demand Request Mode of Factory Panels is properly limited by the promise cap added by Additional Logistics.
-
-It has been confirmed that, due to the new version of [Create: Mobile Packages](https://modrinth.com/mod/create-mobile-packages) being incompatible with the latest version 1.2.5 of [Create: Fluid Logistics](https://modrinth.com/mod/createfluidlogistic), and since this mod's compatibility with Fluid Logistics is based on that version, it will not be compatible with Mobile Packages until it updates.
-
-It has been confirmed that, due to Mixin architecture conflicts, this mod will not be compatible with [Create: Factory Logistics](https://modrinth.com/mod/create_factory_logistics) in the short term.

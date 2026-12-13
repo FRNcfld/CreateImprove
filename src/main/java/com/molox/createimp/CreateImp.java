@@ -1,16 +1,12 @@
 package com.molox.createimp;
 
 import com.molox.createimp.client.ClientPayloadHandlers;
-import com.molox.createimp.compat.fluidlogistics.FluidLogisticsCompat;
 import me.shedaniel.autoconfig.AutoConfig;
-import me.shedaniel.autoconfig.gui.registry.GuiRegistry;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.loading.FMLLoader;
 import net.neoforged.neoforge.network.handling.IPayloadHandler;
 import java.util.function.Supplier;
-import java.lang.reflect.Field;
-import java.util.List;
 
 import com.molox.createimp.item.NetworkManagerItem;
 import com.molox.createimp.network.ApplyNetworkPacket;
@@ -40,8 +36,6 @@ import com.molox.createimp.network.SubmitBrassScrapBucketFilterPacket;
 import com.molox.createimp.network.SaveFactoryPanelDemandModePacket;
 import com.molox.createimp.network.SaveLabeledRedstoneLinkConfigPacket;
 import com.molox.createimp.network.SaveLinkedControllerTextPacket;
-import com.molox.createimp.network.SaveTypewriterTextBindingsPacket;
-import com.molox.createimp.network.SetTypewriterEditingKeyPacket;
 import com.molox.createimp.network.SaveNetworkManagerDataPacket;
 import com.molox.createimp.network.SaveNetworkManagerSearchPacket;
 import com.molox.createimp.network.SaveTemplatePanelDemandModePacket;
@@ -91,9 +85,6 @@ public class CreateImp {
 
     public CreateImp(IEventBus modEventBus, ModContainer modContainer) {
         AutoConfig.register(CreateImpConfig.class, GsonConfigSerializer::new);
-        if (FMLLoader.getDist() == Dist.CLIENT) {
-            registerClientConfigVisibilityRules();
-        }
         ModBlocks.BLOCKS.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
         ModCreativeTabs.CREATIVE_MODE_TABS.register(modEventBus);
@@ -106,9 +97,6 @@ public class CreateImp {
         com.molox.createimp.block.batch_repackager.BatchRepackagerArmInteraction.register(modEventBus);
         modEventBus.addListener(CreateImp::registerPayloads);
         modEventBus.addListener(CreateImp::commonSetup);
-        if (FMLLoader.getDist() == Dist.CLIENT) {
-            modEventBus.addListener(com.molox.createimp.client.TemplateFluidTokenClientRenderer::onRegisterClientExtensions);
-        }
 
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, CreateImp::onRightClickBlockServer);
         // 工作仓库的"当前真实加载在世界里的实例"注册表是静态Map，只在方块
@@ -120,29 +108,6 @@ public class CreateImp {
         // 维度等都会触发，双端都会收到），按"是否属于这个正在卸载的关卡"
         // 精确清理，不会误清其他仍在加载的维度。
         NeoForge.EVENT_BUS.addListener(WorkWarehouseBlockEntity::onLevelUnload);
-    }
-
-    /**
-     * Cloth Config 的 {@code Excluded} 注解是静态的，无法依据已装模组版本
-     * 动态生效。这里在客户端构建配置界面时过滤旧流体打包机去重开关；字段
-     * 本身仍保留在配置数据中，以兼容已有 1.2.6 配置文件并避免影响其它流包
-     * 配置项或普通 Create 打包机的独立修复开关。
-     */
-    private static void registerClientConfigVisibilityRules() {
-        GuiRegistry registry = AutoConfig.getGuiRegistry(CreateImpConfig.class);
-        registry.registerPredicateTransformer(
-                (entries, i18n, field, config, defaults, access) ->
-                        isLegacyFluidPackagerFixField(field)
-                                && !FluidLogisticsCompat.shouldShowLegacyDuplicatePromiseFixOption()
-                                ? List.of()
-                                : entries,
-                CreateImp::isLegacyFluidPackagerFixField
-        );
-    }
-
-    private static boolean isLegacyFluidPackagerFixField(Field field) {
-        return field.getDeclaringClass() == CreateImpConfig.ModCompatConfig.FluidLogisticsCompatConfig.class
-                && field.getName().equals("fixFluidPackagerDuplicatePromiseConsumption");
     }
 
     private static void commonSetup(FMLCommonSetupEvent event) {
@@ -191,12 +156,6 @@ public class CreateImp {
                 return BlockMovementChecks.CheckResult.of(
                         direction.getOpposite() == state.getValue(LabeledRedstoneLinkBlock.FACING));
             });
-            // 让流体包裹指读棒"自动连接动力合成器"这一功能对本模组批量动力
-            // 合成器同样生效——只兼容不依赖，未安装流体包裹时这里直接跳过，
-            // 不会触发流体包裹任何类的加载。不受配置项控制，装了就一直生效。
-            if (com.molox.createimp.compat.fluidlogistics.FluidLogisticsCompat.isLoaded()) {
-                com.molox.createimp.compat.fluidlogistics.BatchCrafterHandPointerAdapter.register();
-            }
         });
     }
 
@@ -288,16 +247,6 @@ public class CreateImp {
                 SaveLinkedControllerTextPacket.TYPE,
                 SaveLinkedControllerTextPacket.STREAM_CODEC,
                 SaveLinkedControllerTextPacket::handle
-        );
-        registrar.playToServer(
-                SaveTypewriterTextBindingsPacket.TYPE,
-                SaveTypewriterTextBindingsPacket.STREAM_CODEC,
-                SaveTypewriterTextBindingsPacket::handle
-        );
-        registrar.playToServer(
-                SetTypewriterEditingKeyPacket.TYPE,
-                SetTypewriterEditingKeyPacket.STREAM_CODEC,
-                SetTypewriterEditingKeyPacket::handle
         );
         registrar.playToServer(
                 ApplyNetworkPacket.TYPE,

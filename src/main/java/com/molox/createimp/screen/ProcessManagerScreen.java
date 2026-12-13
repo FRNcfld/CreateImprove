@@ -22,8 +22,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import com.molox.createimp.compat.fluidlogistics.FluidLogisticsCompat;
-import com.molox.createimp.compat.fluidlogistics.TemplateFluidDisplayHelper;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
@@ -565,18 +563,12 @@ public class ProcessManagerScreen extends AbstractSimiScreen {
 
         pose.pushPose();
         pose.translate(0.0f, 0.0f, 190.0f);
-        String text = (FluidLogisticsCompat.isLoaded() && TemplateFluidDisplayHelper.isVirtualFluidDisplay(product))
-                ? TemplateFluidDisplayHelper.formatStorageAmount(amount)
-                : formatItemCount(amount);
+        String text = formatItemCount(amount);
         drawCountText(graphics, x, y, text);
         pose.popPose();
     }
 
-    /**
-     * 原版风格的物品数量压缩文本（k/m/+），流体产物改走
-     * {@link TemplateFluidDisplayHelper#formatStorageAmount(int)}，见
-     * {@link #renderProcessItem}。
-     */
+    /** 原版风格的物品数量压缩文本（k/m/+）。 */
     private static String formatItemCount(int count) {
         if (count >= 1_000_000_000) {
             return "+";
