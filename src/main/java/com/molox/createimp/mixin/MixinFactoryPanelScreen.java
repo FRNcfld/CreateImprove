@@ -26,7 +26,7 @@ public abstract class MixinFactoryPanelScreen {
 
     @Unique
     private static final ResourceLocation DEMAND_MODE_ICON =
-            ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "textures/gui/demand_request_button.png");
+            new ResourceLocation(CreateImp.MODID, "textures/gui/demand_request_button.png");
 
     @Unique
     private IconButton createimp$demandModeButton = null;

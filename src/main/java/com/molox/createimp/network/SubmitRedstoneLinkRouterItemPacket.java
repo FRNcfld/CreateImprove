@@ -22,7 +22,7 @@ public record SubmitRedstoneLinkRouterItemPacket(
 ) implements CustomPacketPayload {
 
     public static final Type<SubmitRedstoneLinkRouterItemPacket> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "submit_redstone_link_router_item"));
+            new Type<>(new ResourceLocation(CreateImp.MODID, "submit_redstone_link_router_item"));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, SubmitRedstoneLinkRouterItemPacket> STREAM_CODEC =
             StreamCodec.composite(

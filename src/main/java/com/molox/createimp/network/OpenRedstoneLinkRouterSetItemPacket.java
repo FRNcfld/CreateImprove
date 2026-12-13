@@ -35,7 +35,7 @@ public record OpenRedstoneLinkRouterSetItemPacket(
 ) implements CustomPacketPayload {
 
     public static final Type<OpenRedstoneLinkRouterSetItemPacket> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "open_redstone_link_router_set_item"));
+            new Type<>(new ResourceLocation(CreateImp.MODID, "open_redstone_link_router_set_item"));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, OpenRedstoneLinkRouterSetItemPacket> STREAM_CODEC =
             StreamCodec.composite(

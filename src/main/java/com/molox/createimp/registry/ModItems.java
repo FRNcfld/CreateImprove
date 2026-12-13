@@ -4,54 +4,49 @@ import com.molox.createimp.CreateImp;
 import com.molox.createimp.item.NetworkManagerItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
-import net.neoforged.neoforge.registries.DeferredItem;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.RegistryObject;
 
 public class ModItems {
 
-    public static final DeferredRegister.Items ITEMS =
-            DeferredRegister.createItems(CreateImp.MODID);
+    public static final DeferredRegister<Item> ITEMS =
+            DeferredRegister.create(ForgeRegistries.ITEMS, CreateImp.MODID);
 
-    public static final DeferredItem<BlockItem> ANDESITE_SCRAP_BUCKET =
-            ITEMS.registerSimpleBlockItem("andesite_scrap_bucket", ModBlocks.ANDESITE_SCRAP_BUCKET,
-                    new Item.Properties());
+    public static final RegistryObject<BlockItem> ANDESITE_SCRAP_BUCKET =
+            ITEMS.register("andesite_scrap_bucket", () -> new BlockItem(ModBlocks.ANDESITE_SCRAP_BUCKET.get(), new Item.Properties()));
 
-    public static final DeferredItem<BlockItem> BRASS_SCRAP_BUCKET =
-            ITEMS.registerSimpleBlockItem("brass_scrap_bucket", ModBlocks.BRASS_SCRAP_BUCKET,
-                    new Item.Properties());
+    public static final RegistryObject<BlockItem> BRASS_SCRAP_BUCKET =
+            ITEMS.register("brass_scrap_bucket", () -> new BlockItem(ModBlocks.BRASS_SCRAP_BUCKET.get(), new Item.Properties()));
 
-    public static final DeferredItem<NetworkManagerItem> NETWORK_MANAGER =
+    public static final RegistryObject<NetworkManagerItem> NETWORK_MANAGER =
             ITEMS.register("network_manager",
                     () -> new NetworkManagerItem(new Item.Properties().stacksTo(1)));
 
-    public static final DeferredItem<BlockItem> LABELED_REDSTONE_LINK =
-            ITEMS.registerSimpleBlockItem("labeled_redstone_link", ModBlocks.LABELED_REDSTONE_LINK,
-                    new Item.Properties());
+    public static final RegistryObject<BlockItem> LABELED_REDSTONE_LINK =
+            ITEMS.register("labeled_redstone_link", () -> new BlockItem(ModBlocks.LABELED_REDSTONE_LINK.get(), new Item.Properties()));
 
-    public static final DeferredItem<BlockItem> BATCH_MECHANICAL_CRAFTER =
-            ITEMS.registerSimpleBlockItem("batch_mechanical_crafter", ModBlocks.BATCH_MECHANICAL_CRAFTER,
-                    new Item.Properties());
+    public static final RegistryObject<BlockItem> BATCH_MECHANICAL_CRAFTER =
+            ITEMS.register("batch_mechanical_crafter", () -> new BlockItem(ModBlocks.BATCH_MECHANICAL_CRAFTER.get(), new Item.Properties()));
 
-    public static final DeferredItem<BlockItem> BATCH_REPACKAGER =
-            ITEMS.registerSimpleBlockItem("batch_repackager", ModBlocks.BATCH_REPACKAGER,
-                    new Item.Properties());
+    public static final RegistryObject<BlockItem> BATCH_REPACKAGER =
+            ITEMS.register("batch_repackager", () -> new BlockItem(ModBlocks.BATCH_REPACKAGER.get(), new Item.Properties()));
 
-    public static final DeferredItem<com.molox.createimp.block.template_panel.TemplatePanelBlockItem> TEMPLATE_PANEL =
+    public static final RegistryObject<com.molox.createimp.block.template_panel.TemplatePanelBlockItem> TEMPLATE_PANEL =
             ITEMS.register("template_panel",
                     () -> new com.molox.createimp.block.template_panel.TemplatePanelBlockItem(
                             ModBlocks.TEMPLATE_PANEL.get(), new Item.Properties()));
 
-    public static final DeferredItem<com.molox.createimp.block.work_warehouse.WorkWarehouseBlockItem> WORK_WAREHOUSE =
+    public static final RegistryObject<com.molox.createimp.block.work_warehouse.WorkWarehouseBlockItem> WORK_WAREHOUSE =
             ITEMS.register("work_warehouse",
                     () -> new com.molox.createimp.block.work_warehouse.WorkWarehouseBlockItem(
                             ModBlocks.WORK_WAREHOUSE.get(), new Item.Properties()));
 
-    public static final DeferredItem<com.molox.createimp.block.process_manager.ProcessManagerBlockItem> PROCESS_MANAGER =
+    public static final RegistryObject<com.molox.createimp.block.process_manager.ProcessManagerBlockItem> PROCESS_MANAGER =
             ITEMS.register("process_manager",
                     () -> new com.molox.createimp.block.process_manager.ProcessManagerBlockItem(
                             ModBlocks.PROCESS_MANAGER.get(), new Item.Properties()));
 
-    public static final DeferredItem<BlockItem> REDSTONE_LINK_ROUTER =
-            ITEMS.registerSimpleBlockItem("redstone_link_router", ModBlocks.REDSTONE_LINK_ROUTER,
-                    new Item.Properties());
+    public static final RegistryObject<BlockItem> REDSTONE_LINK_ROUTER =
+            ITEMS.register("redstone_link_router", () -> new BlockItem(ModBlocks.REDSTONE_LINK_ROUTER.get(), new Item.Properties()));
 }

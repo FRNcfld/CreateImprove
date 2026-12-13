@@ -19,7 +19,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 public record RequestWorkWarehouseInterruptPacket(BlockPos pos) implements CustomPacketPayload {
 
     public static final Type<RequestWorkWarehouseInterruptPacket> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "request_work_warehouse_interrupt"));
+            new Type<>(new ResourceLocation(CreateImp.MODID, "request_work_warehouse_interrupt"));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, RequestWorkWarehouseInterruptPacket> STREAM_CODEC =
             StreamCodec.of(

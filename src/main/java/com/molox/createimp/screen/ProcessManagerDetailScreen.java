@@ -35,7 +35,7 @@ public class ProcessManagerDetailScreen extends AbstractSimiScreen {
     // 以下这几个背景/标题/确认键相关常量和 ProcessManagerScreen 保持一致，
     // 两个界面共用同一套背景贴图和窗口尺寸。
     private static final ResourceLocation TEXTURE =
-            ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "textures/gui/process_manager_guibackg.png");
+            new ResourceLocation(CreateImp.MODID, "textures/gui/process_manager_guibackg.png");
     private static final int TEXTURE_W = 256;
     private static final int TEXTURE_H = 256;
 
@@ -78,7 +78,7 @@ public class ProcessManagerDetailScreen extends AbstractSimiScreen {
      *  盖在原版按钮底色上面，{@code x-1,y-1} 是为了抵消 IconButton 内部
      *  渲染图标时自带的 +1,+1 偏移，让贴图正好铺满整个 18x18 按钮范围。 */
     private static final ResourceLocation DOWN_BUTTON_TEXTURE =
-            ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "textures/gui/process_manager_progress_down.png");
+            new ResourceLocation(CreateImp.MODID, "textures/gui/process_manager_progress_down.png");
     private static final ScreenElement DOWN_ICON = (graphics, x, y) ->
             graphics.blit(DOWN_BUTTON_TEXTURE, x - 1, y - 1, 0, 0, 18, 18, 18, 18);
     private static final int DOWN_BUTTON_X_OFFSET = 172;
@@ -107,9 +107,9 @@ public class ProcessManagerDetailScreen extends AbstractSimiScreen {
      *  原料请求/生产阶段时才显示，位置和主界面"历史请求日志"按钮一致。
      *  写法和置底按钮一样，贴图整张盖在原版按钮底色上面。 */
     private static final ResourceLocation CANCEL1_TEXTURE =
-            ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "textures/gui/process_manager_progress_cancel1.png");
+            new ResourceLocation(CreateImp.MODID, "textures/gui/process_manager_progress_cancel1.png");
     private static final ResourceLocation CANCEL2_TEXTURE =
-            ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "textures/gui/process_manager_progress_cancel2.png");
+            new ResourceLocation(CreateImp.MODID, "textures/gui/process_manager_progress_cancel2.png");
     private static final ScreenElement CANCEL1_ICON = (graphics, x, y) ->
             graphics.blit(CANCEL1_TEXTURE, x - 1, y - 1, 0, 0, 18, 18, 18, 18);
     private static final ScreenElement CANCEL2_ICON = (graphics, x, y) ->

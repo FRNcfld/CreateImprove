@@ -1,4 +1,5 @@
 package com.molox.createimp.network;
+import com.molox.createimp.item.ItemData;
 
 import com.molox.createimp.CreateImp;
 import com.molox.createimp.block.template_panel.TemplatePanelBehaviour;
@@ -6,7 +7,6 @@ import com.molox.createimp.block.template_panel.TemplatePanelBlock;
 import com.molox.createimp.block.template_panel.TemplatePanelBlockEntity;
 import com.molox.createimp.item.NetworkManagerItem;
 import com.molox.createimp.item.NetworkSelectedState;
-import com.molox.createimp.registry.ModDataComponents;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBehaviour;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBlock;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBlockEntity;
@@ -42,7 +42,7 @@ public record ApplyNetworkPacket(
 ) implements CustomPacketPayload {
 
     public static final Type<ApplyNetworkPacket> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "apply_network"));
+            new Type<>(new ResourceLocation(CreateImp.MODID, "apply_network"));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, ApplyNetworkPacket> STREAM_CODEC =
             StreamCodec.of(
@@ -71,9 +71,9 @@ public record ApplyNetworkPacket(
         context.enqueueWork(() -> {
             ServerPlayer player = (ServerPlayer) context.player();
             ItemStack stack = player.getItemInHand(packet.hand());
-            if (!stack.has(ModDataComponents.NETWORK_SELECTED_STATE.get())) return;
+            if (!ItemData.hasSelectedState(stack)) return;
 
-            NetworkSelectedState selectedState = stack.get(ModDataComponents.NETWORK_SELECTED_STATE.get());
+            NetworkSelectedState selectedState = ItemData.getSelectedState(stack);
             UUID newNetworkId = selectedState.networkId();
 
             Level level = player.level();

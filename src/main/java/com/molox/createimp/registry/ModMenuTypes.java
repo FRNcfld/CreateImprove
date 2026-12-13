@@ -6,34 +6,34 @@ import com.molox.createimp.screen.NetworkManagerLabelEditMenu;
 import com.molox.createimp.screen.NetworkManagerLabelEditorMenu;
 import com.molox.createimp.screen.RedstoneLinkRouterSetItemMenu;
 import com.molox.createimp.screen.TemplatePanelSetItemMenu;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.world.inventory.MenuType;
-import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraftforge.common.extensions.IForgeMenuType;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.RegistryObject;
 
 public class ModMenuTypes {
 
     public static final DeferredRegister<MenuType<?>> MENU_TYPES =
-            DeferredRegister.create(Registries.MENU, CreateImp.MODID);
+            DeferredRegister.create(ForgeRegistries.MENU_TYPES, CreateImp.MODID);
 
-    public static final DeferredHolder<MenuType<?>, MenuType<NetworkManagerLabelEditorMenu>> NETWORK_MANAGER_LABEL_EDITOR =
+    public static final RegistryObject<MenuType<NetworkManagerLabelEditorMenu>> NETWORK_MANAGER_LABEL_EDITOR =
             MENU_TYPES.register("network_manager_label_editor",
-                    () -> IMenuTypeExtension.create(NetworkManagerLabelEditorMenu::new));
+                    () -> IForgeMenuType.create(NetworkManagerLabelEditorMenu::new));
 
-    public static final DeferredHolder<MenuType<?>, MenuType<NetworkManagerLabelEditMenu>> NETWORK_MANAGER_LABEL_EDIT =
+    public static final RegistryObject<MenuType<NetworkManagerLabelEditMenu>> NETWORK_MANAGER_LABEL_EDIT =
             MENU_TYPES.register("network_manager_label_edit",
-                    () -> IMenuTypeExtension.create(NetworkManagerLabelEditMenu::new));
+                    () -> IForgeMenuType.create(NetworkManagerLabelEditMenu::new));
 
-    public static final DeferredHolder<MenuType<?>, MenuType<BrassScrapBucketMenu>> BRASS_SCRAP_BUCKET =
+    public static final RegistryObject<MenuType<BrassScrapBucketMenu>> BRASS_SCRAP_BUCKET =
             MENU_TYPES.register("brass_scrap_bucket",
-                    () -> IMenuTypeExtension.create(BrassScrapBucketMenu::new));
+                    () -> IForgeMenuType.create(BrassScrapBucketMenu::new));
 
-    public static final DeferredHolder<MenuType<?>, MenuType<TemplatePanelSetItemMenu>> TEMPLATE_PANEL_SET_ITEM =
+    public static final RegistryObject<MenuType<TemplatePanelSetItemMenu>> TEMPLATE_PANEL_SET_ITEM =
             MENU_TYPES.register("template_panel_set_item",
-                    () -> IMenuTypeExtension.create(TemplatePanelSetItemMenu::new));
+                    () -> IForgeMenuType.create(TemplatePanelSetItemMenu::new));
 
-    public static final DeferredHolder<MenuType<?>, MenuType<RedstoneLinkRouterSetItemMenu>> REDSTONE_LINK_ROUTER_SET_ITEM =
+    public static final RegistryObject<MenuType<RedstoneLinkRouterSetItemMenu>> REDSTONE_LINK_ROUTER_SET_ITEM =
             MENU_TYPES.register("redstone_link_router_set_item",
-                    () -> IMenuTypeExtension.create(RedstoneLinkRouterSetItemMenu::new));
+                    () -> IForgeMenuType.create(RedstoneLinkRouterSetItemMenu::new));
 }

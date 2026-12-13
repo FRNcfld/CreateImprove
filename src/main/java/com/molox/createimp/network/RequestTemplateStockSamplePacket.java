@@ -36,7 +36,7 @@ import java.util.UUID;
 public record RequestTemplateStockSamplePacket(UUID freqId, List<ItemStack> samples) implements CustomPacketPayload {
 
     public static final Type<RequestTemplateStockSamplePacket> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "request_template_stock_sample"));
+            new Type<>(new ResourceLocation(CreateImp.MODID, "request_template_stock_sample"));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, RequestTemplateStockSamplePacket> STREAM_CODEC =
             StreamCodec.composite(

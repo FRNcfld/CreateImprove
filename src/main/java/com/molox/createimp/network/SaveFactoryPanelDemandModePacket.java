@@ -24,7 +24,7 @@ public record SaveFactoryPanelDemandModePacket(
 
     public static final CustomPacketPayload.Type<SaveFactoryPanelDemandModePacket> TYPE =
             new CustomPacketPayload.Type<>(
-                    ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "save_factory_panel_demand_mode")
+                    new ResourceLocation(CreateImp.MODID, "save_factory_panel_demand_mode")
             );
 
     public static final StreamCodec<RegistryFriendlyByteBuf, SaveFactoryPanelDemandModePacket> STREAM_CODEC =

@@ -8,7 +8,7 @@ import net.createmod.catnip.lang.FontHelper;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+import net.minecraftforge.event.entity.player.ItemTooltipEvent;
 
 public class BrassScrapBucketTooltipModifier implements TooltipModifier {
 

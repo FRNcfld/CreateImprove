@@ -17,7 +17,7 @@ import java.util.List;
 public record TemplateStockSampleResultPacket(List<Integer> counts) implements CustomPacketPayload {
 
     public static final Type<TemplateStockSampleResultPacket> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "template_stock_sample_result"));
+            new Type<>(new ResourceLocation(CreateImp.MODID, "template_stock_sample_result"));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, TemplateStockSampleResultPacket> STREAM_CODEC =
             StreamCodec.composite(

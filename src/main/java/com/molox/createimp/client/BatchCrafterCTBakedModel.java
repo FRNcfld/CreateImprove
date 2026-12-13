@@ -16,9 +16,9 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.model.BakedModelWrapper;
-import net.neoforged.neoforge.client.model.data.ModelData;
-import net.neoforged.neoforge.client.model.data.ModelProperty;
+import net.minecraftforge.client.model.BakedModelWrapper;
+import net.minecraftforge.client.model.data.ModelData;
+import net.minecraftforge.client.model.data.ModelProperty;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -44,9 +44,9 @@ public class BatchCrafterCTBakedModel extends BakedModelWrapper<BakedModel> {
 
     private static final String NS = CreateImp.MODID;
     private static final ResourceLocation FRONT_BACK_UNCONNECTED =
-            ResourceLocation.fromNamespaceAndPath(NS, "block/batch_mechanical_crafter/batch_brass_block");
+            new ResourceLocation(NS, "block/batch_mechanical_crafter/batch_brass_block");
     private static final ResourceLocation SIDE_UNCONNECTED =
-            ResourceLocation.fromNamespaceAndPath(NS, "block/batch_mechanical_crafter/batch_crafter_side");
+            new ResourceLocation(NS, "block/batch_mechanical_crafter/batch_crafter_side");
 
     private final BatchCrafterCTBehaviour behaviour;
 

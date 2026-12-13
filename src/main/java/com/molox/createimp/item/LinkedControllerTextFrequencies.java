@@ -1,6 +1,5 @@
 package com.molox.createimp.item;
 
-import com.molox.createimp.registry.ModDataComponents;
 import com.simibubi.create.AllItems;
 import net.minecraft.world.item.ItemStack;
 
@@ -16,7 +15,7 @@ public final class LinkedControllerTextFrequencies {
 
     public static String get(ItemStack stack, int button) {
         if (button < 0 || button >= BUTTONS || !AllItems.LINKED_CONTROLLER.isIn(stack)) return "";
-        List<String> labels = stack.get(ModDataComponents.LINKED_CONTROLLER_TEXT_FREQUENCIES.get());
+        List<String> labels = ItemData.getLinkedText(stack);
         return labels != null && button < labels.size() ? labels.get(button) : "";
     }
 
@@ -31,9 +30,9 @@ public final class LinkedControllerTextFrequencies {
         for (int i = 0; i < BUTTONS; i++) labels.add(get(stack, i));
         labels.set(button, text);
         if (labels.stream().allMatch(String::isEmpty)) {
-            stack.remove(ModDataComponents.LINKED_CONTROLLER_TEXT_FREQUENCIES.get());
+            ItemData.setLinkedText(stack, List.of());
         } else {
-            stack.set(ModDataComponents.LINKED_CONTROLLER_TEXT_FREQUENCIES.get(), List.copyOf(labels));
+            ItemData.setLinkedText(stack, List.copyOf(labels));
         }
     }
 }

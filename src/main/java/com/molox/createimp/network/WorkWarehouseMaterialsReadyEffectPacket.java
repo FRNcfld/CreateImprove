@@ -12,7 +12,7 @@ public record WorkWarehouseMaterialsReadyEffectPacket(
 ) implements CustomPacketPayload {
 
     public static final Type<WorkWarehouseMaterialsReadyEffectPacket> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "work_warehouse_materials_ready_effect"));
+            new Type<>(new ResourceLocation(CreateImp.MODID, "work_warehouse_materials_ready_effect"));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, WorkWarehouseMaterialsReadyEffectPacket> STREAM_CODEC =
             StreamCodec.of(

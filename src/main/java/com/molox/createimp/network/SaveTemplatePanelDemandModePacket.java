@@ -22,7 +22,7 @@ public record SaveTemplatePanelDemandModePacket(
 
     public static final CustomPacketPayload.Type<SaveTemplatePanelDemandModePacket> TYPE =
             new CustomPacketPayload.Type<>(
-                    ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "save_template_panel_demand_mode")
+                    new ResourceLocation(CreateImp.MODID, "save_template_panel_demand_mode")
             );
 
     public static final StreamCodec<RegistryFriendlyByteBuf, SaveTemplatePanelDemandModePacket> STREAM_CODEC =

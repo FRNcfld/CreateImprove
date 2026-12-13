@@ -16,8 +16,8 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.client.model.data.ModelData;
-import net.neoforged.neoforge.client.model.data.ModelProperty;
+import net.minecraftforge.client.model.data.ModelData;
+import net.minecraftforge.client.model.data.ModelProperty;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -27,7 +27,7 @@ import java.util.List;
 public class TemplatePanelModel extends BakedModelWrapperWithData {
 
     public static final PartialModel TEMPLATE_PANEL = PartialModel.of(
-            ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "block/template_panel/panel"));
+            new ResourceLocation(CreateImp.MODID, "block/template_panel/panel"));
 
     private static final ModelProperty<TemplatePanelModelData> PANEL_PROPERTY = new ModelProperty<>();
 

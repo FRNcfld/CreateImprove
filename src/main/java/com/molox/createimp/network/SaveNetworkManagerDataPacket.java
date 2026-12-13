@@ -1,8 +1,8 @@
 package com.molox.createimp.network;
+import com.molox.createimp.item.ItemData;
 
 import com.molox.createimp.CreateImp;
 import com.molox.createimp.item.NetworkLabel;
-import com.molox.createimp.registry.ModDataComponents;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -23,7 +23,7 @@ public record SaveNetworkManagerDataPacket(
 ) implements CustomPacketPayload {
 
     public static final Type<SaveNetworkManagerDataPacket> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "save_network_manager_data"));
+            new Type<>(new ResourceLocation(CreateImp.MODID, "save_network_manager_data"));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, SaveNetworkManagerDataPacket> STREAM_CODEC =
             StreamCodec.of(
@@ -51,7 +51,7 @@ public record SaveNetworkManagerDataPacket(
         context.enqueueWork(() -> {
             ServerPlayer player = (ServerPlayer) context.player();
             ItemStack stack = player.getItemInHand(packet.hand());
-            stack.set(ModDataComponents.NETWORK_MANAGER_LABELS.get(), packet.labels());
+            ItemData.setLabels(stack, packet.labels());
             if (packet.reopenMainMenu()) {
                 PacketDistributor.sendToPlayer(player,
                         new OpenNetworkManagerGuiPacket(packet.hand(), packet.labels()));

@@ -7,7 +7,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
+import net.minecraftforge.items.ItemHandlerHelper;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -65,7 +65,7 @@ public enum WorkWarehouseUnpackingHandler implements UnpackingHandler {
         for (ItemStack item : items) {
             int toConsume = item.getCount();
             for (int i = 0; i < demand.size() && toConsume > 0; i++) {
-                if (!ItemStack.isSameItemSameComponents(demand.get(i).item(), item)) {
+                if (!ItemStack.isSameItemSameTags(demand.get(i).item(), item)) {
                     continue;
                 }
                 int consumed = Math.min(remainingPerEntry[i], toConsume);

@@ -75,7 +75,7 @@ import java.util.Set;
 public class RedstoneLinkRouterScreen extends AbstractSimiScreen {
 
     private static final ResourceLocation TEXTURE =
-            ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "textures/gui/process_manager_guibackg.png");
+            new ResourceLocation(CreateImp.MODID, "textures/gui/process_manager_guibackg.png");
     private static final int TEXTURE_W = 256;
     private static final int TEXTURE_H = 256;
 
@@ -153,23 +153,23 @@ public class RedstoneLinkRouterScreen extends AbstractSimiScreen {
     private static final int LINKPOINT_Y_IN_ROW = (ROW_HEIGHT - LINKPOINT_HEIGHT) / 2;
 
     private static final ResourceLocation LINKPOINT_TEXTURE =
-            ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "textures/gui/redstone_link_router/link/linkpoint.png");
+            new ResourceLocation(CreateImp.MODID, "textures/gui/redstone_link_router/link/linkpoint.png");
     private static final ResourceLocation LINKPOINT_TEXTURE_HOVER =
-            ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "textures/gui/redstone_link_router/link/linkpoint_1.png");
+            new ResourceLocation(CreateImp.MODID, "textures/gui/redstone_link_router/link/linkpoint_1.png");
 
     private static final ResourceLocation LINKLINE_TEXTURE =
-            ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "textures/gui/redstone_link_router/link/linkline.png");
+            new ResourceLocation(CreateImp.MODID, "textures/gui/redstone_link_router/link/linkline.png");
     private static final ResourceLocation LINKLINE_TEXTURE_HOVER =
-            ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "textures/gui/redstone_link_router/link/linkline_1.png");
+            new ResourceLocation(CreateImp.MODID, "textures/gui/redstone_link_router/link/linkline_1.png");
 
     /** 连接状态下悬浮候选点/候选连线时用的"预览"贴图：用法和 linkline/linknode 一模一样，只是画的时候整体带 0.3 透明度、且盖在其它元素上方。 */
     private static final ResourceLocation PRELINKLINE_TEXTURE =
-            ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "textures/gui/redstone_link_router/link/prelinkline.png");
+            new ResourceLocation(CreateImp.MODID, "textures/gui/redstone_link_router/link/prelinkline.png");
     private static final ResourceLocation PRELINKNODE_TEXTURE =
-            ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "textures/gui/redstone_link_router/link/prelinknode.png");
+            new ResourceLocation(CreateImp.MODID, "textures/gui/redstone_link_router/link/prelinknode.png");
     /** 预览用的"幽灵组件"贴图：和 itemlink/labellink 尺寸一致，不区分具体组件类型，统一用这一张表示"连接后会挪到这里"。 */
     private static final ResourceLocation PRE_COMPONENT_TEXTURE =
-            ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "textures/gui/redstone_link_router/module/pre.png");
+            new ResourceLocation(CreateImp.MODID, "textures/gui/redstone_link_router/module/pre.png");
     private static final float PREVIEW_ALPHA = 0.3f;
 
     /** 隔行连接节点（6x6）。 */
@@ -180,9 +180,9 @@ public class RedstoneLinkRouterScreen extends AbstractSimiScreen {
     private static final int LINKNODE_Y_IN_ROW = (ROW_HEIGHT - LINKNODE_SIZE) / 2;
 
     private static final ResourceLocation LINKNODE_TEXTURE =
-            ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "textures/gui/redstone_link_router/link/linknode.png");
+            new ResourceLocation(CreateImp.MODID, "textures/gui/redstone_link_router/link/linknode.png");
     private static final ResourceLocation LINKNODE_TEXTURE_HOVER =
-            ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "textures/gui/redstone_link_router/link/linknode_1.png");
+            new ResourceLocation(CreateImp.MODID, "textures/gui/redstone_link_router/link/linknode_1.png");
 
     private static final int ADD_BUTTON_WIDTH = 19;
     private static final int ADD_BUTTON_HEIGHT = 16;
@@ -190,30 +190,30 @@ public class RedstoneLinkRouterScreen extends AbstractSimiScreen {
     private static final int ADD_BUTTON_Y_IN_ROW = (ROW_HEIGHT - ADD_BUTTON_HEIGHT) / 2;
 
     private static final ResourceLocation ADD_BUTTON_TEXTURE =
-            ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "textures/gui/redstone_link_router/module/add.png");
+            new ResourceLocation(CreateImp.MODID, "textures/gui/redstone_link_router/module/add.png");
     private static final ResourceLocation ADD_BUTTON_TEXTURE_HOVER =
-            ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "textures/gui/redstone_link_router/module/add_1.png");
+            new ResourceLocation(CreateImp.MODID, "textures/gui/redstone_link_router/module/add_1.png");
 
     private static final ResourceLocation ITEMLINK_TEXTURE =
-            ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "textures/gui/redstone_link_router/module/itemlink.png");
+            new ResourceLocation(CreateImp.MODID, "textures/gui/redstone_link_router/module/itemlink.png");
     private static final ResourceLocation ITEMLINK_TEXTURE_HOVER =
-            ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "textures/gui/redstone_link_router/module/itemlink_1.png");
+            new ResourceLocation(CreateImp.MODID, "textures/gui/redstone_link_router/module/itemlink_1.png");
     private static final ResourceLocation LABELLINK_TEXTURE =
-            ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "textures/gui/redstone_link_router/module/labellink.png");
+            new ResourceLocation(CreateImp.MODID, "textures/gui/redstone_link_router/module/labellink.png");
     private static final ResourceLocation LABELLINK_TEXTURE_HOVER =
-            ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "textures/gui/redstone_link_router/module/labellink_1.png");
+            new ResourceLocation(CreateImp.MODID, "textures/gui/redstone_link_router/module/labellink_1.png");
     private static final ResourceLocation ANDGATE_TEXTURE =
-            ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "textures/gui/redstone_link_router/module/and.png");
+            new ResourceLocation(CreateImp.MODID, "textures/gui/redstone_link_router/module/and.png");
     private static final ResourceLocation ANDGATE_TEXTURE_HOVER =
-            ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "textures/gui/redstone_link_router/module/and_1.png");
+            new ResourceLocation(CreateImp.MODID, "textures/gui/redstone_link_router/module/and_1.png");
     private static final ResourceLocation ORGATE_TEXTURE =
-            ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "textures/gui/redstone_link_router/module/or.png");
+            new ResourceLocation(CreateImp.MODID, "textures/gui/redstone_link_router/module/or.png");
     private static final ResourceLocation ORGATE_TEXTURE_HOVER =
-            ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "textures/gui/redstone_link_router/module/or_1.png");
+            new ResourceLocation(CreateImp.MODID, "textures/gui/redstone_link_router/module/or_1.png");
 
     /** 激活状态叠加贴图：尺寸和模块贴图完全一致，画在模块本体上层表示"当前已激活"。 */
     private static final ResourceLocation POWERED_TEXTURE =
-            ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "textures/gui/redstone_link_router/module/powered.png");
+            new ResourceLocation(CreateImp.MODID, "textures/gui/redstone_link_router/module/powered.png");
 
     /** 非门标记：跟随输出模块本身、画在所有连接线上层的一个 3x6 小图标，紧贴输出模块右边缘。 */
     private static final int NOT_MARK_WIDTH = 3;
@@ -221,25 +221,25 @@ public class RedstoneLinkRouterScreen extends AbstractSimiScreen {
     private static final int NOT_MARK_Y_IN_ROW = (ROW_HEIGHT - NOT_MARK_HEIGHT) / 2;
 
     private static final ResourceLocation NOT_MARK_TEXTURE =
-            ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "textures/gui/redstone_link_router/module/not.png");
+            new ResourceLocation(CreateImp.MODID, "textures/gui/redstone_link_router/module/not.png");
     private static final ResourceLocation NOT_MARK_TEXTURE_HOVER =
-            ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "textures/gui/redstone_link_router/module/not_1.png");
+            new ResourceLocation(CreateImp.MODID, "textures/gui/redstone_link_router/module/not_1.png");
 
     private static final int LINE_WIDTH = 216;
     private static final int LINE_HEIGHT = 2;
     private static final int LINE_X_IN_FUNC = (FUNC_WIDTH - LINE_WIDTH) / 2;
 
     private static final ResourceLocation LINE_TEXTURE =
-            ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "textures/gui/redstone_link_router/link/line.png");
+            new ResourceLocation(CreateImp.MODID, "textures/gui/redstone_link_router/link/line.png");
     private static final ResourceLocation LINE_TEXTURE_HOVER =
-            ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "textures/gui/redstone_link_router/link/line_1.png");
+            new ResourceLocation(CreateImp.MODID, "textures/gui/redstone_link_router/link/line_1.png");
 
     private static final ResourceLocation WINDOW_SIDE_TEXTURE =
-            ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "textures/gui/redstone_link_router/window/select_window_side.png");
+            new ResourceLocation(CreateImp.MODID, "textures/gui/redstone_link_router/window/select_window_side.png");
     private static final ResourceLocation WINDOW_INSIDE_TEXTURE =
-            ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "textures/gui/redstone_link_router/window/select_window_inside.png");
+            new ResourceLocation(CreateImp.MODID, "textures/gui/redstone_link_router/window/select_window_inside.png");
     private static final ResourceLocation WINDOW_INSIDE_TEXTURE_HOVER =
-            ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "textures/gui/redstone_link_router/window/select_window_inside_1.png");
+            new ResourceLocation(CreateImp.MODID, "textures/gui/redstone_link_router/window/select_window_inside_1.png");
 
     private static final int SCROLL_STEP = 20;
     private static final double SCROLL_CHASE_SPEED = 0.4;

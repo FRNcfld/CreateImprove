@@ -19,7 +19,7 @@ import java.util.UUID;
 public record WorkWarehouseAvailabilityPacket(UUID freqId, int availableCount) implements CustomPacketPayload {
 
     public static final Type<WorkWarehouseAvailabilityPacket> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "work_warehouse_availability"));
+            new Type<>(new ResourceLocation(CreateImp.MODID, "work_warehouse_availability"));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, WorkWarehouseAvailabilityPacket> STREAM_CODEC =
             StreamCodec.composite(

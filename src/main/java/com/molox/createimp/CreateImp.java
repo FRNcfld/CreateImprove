@@ -1,10 +1,11 @@
 package com.molox.createimp;
+import com.molox.createimp.item.ItemData;
 
 import com.molox.createimp.client.ClientPayloadHandlers;
 import me.shedaniel.autoconfig.AutoConfig;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.fml.loading.FMLLoader;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.fml.loading.FMLLoader;
 import net.neoforged.neoforge.network.handling.IPayloadHandler;
 import java.util.function.Supplier;
 
@@ -51,10 +52,8 @@ import com.molox.createimp.block.labeled_redstone_link.LabeledRedstoneLinkBlock;
 import com.simibubi.create.api.contraption.BlockMovementChecks;
 import com.molox.createimp.registry.ModBlockEntityTypes;
 import com.molox.createimp.registry.ModBlocks;
-import com.molox.createimp.registry.ModCapabilities;
 import com.molox.createimp.registry.ModConditions;
 import com.molox.createimp.registry.ModCreativeTabs;
-import com.molox.createimp.registry.ModDataComponents;
 import com.molox.createimp.registry.ModItems;
 import com.molox.createimp.registry.ModMenuTypes;
 import com.mojang.logging.LogUtils;
@@ -66,14 +65,14 @@ import me.shedaniel.autoconfig.serializer.GsonConfigSerializer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.bus.api.EventPriority;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.fml.ModContainer;
-import net.neoforged.fml.common.Mod;
-import net.neoforged.fml.LogicalSide;
-import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.LogicalSide;
+import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import org.slf4j.Logger;
@@ -83,22 +82,21 @@ public class CreateImp {
     public static final String MODID = "createimp";
     public static final Logger LOGGER = LogUtils.getLogger();
 
-    public CreateImp(IEventBus modEventBus, ModContainer modContainer) {
+    public CreateImp() {
+        IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
         AutoConfig.register(CreateImpConfig.class, GsonConfigSerializer::new);
         ModBlocks.BLOCKS.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
         ModCreativeTabs.CREATIVE_MODE_TABS.register(modEventBus);
         ModBlockEntityTypes.BLOCK_ENTITY_TYPES.register(modEventBus);
-        ModDataComponents.DATA_COMPONENTS.register(modEventBus);
         ModMenuTypes.MENU_TYPES.register(modEventBus);
-        ModConditions.CONDITION_SERIALIZERS.register(modEventBus);
-        modEventBus.addListener(ModCapabilities::register);
+        ModConditions.register();
         com.molox.createimp.block.batch_mechanical_crafter.BatchCrafterArmInteraction.register(modEventBus);
         com.molox.createimp.block.batch_repackager.BatchRepackagerArmInteraction.register(modEventBus);
         modEventBus.addListener(CreateImp::registerPayloads);
         modEventBus.addListener(CreateImp::commonSetup);
 
-        NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, CreateImp::onRightClickBlockServer);
+        MinecraftForge.EVENT_BUS.addListener(EventPriority.HIGH, CreateImp::onRightClickBlockServer);
         // 工作仓库的"当前真实加载在世界里的实例"注册表是静态Map，只在方块
         // 被移除/所在区块被卸载时才会主动清理自己（见WorkWarehouseBlockEntity
         // 类注释）；退出世界/断开连接这个动作本身不保证会对每一个仍加载着的
@@ -107,7 +105,7 @@ public class CreateImp {
         // 幽灵/重复进程。这里订阅关卡卸载事件（断开连接、服务器关闭、切换
         // 维度等都会触发，双端都会收到），按"是否属于这个正在卸载的关卡"
         // 精确清理，不会误清其他仍在加载的维度。
-        NeoForge.EVENT_BUS.addListener(WorkWarehouseBlockEntity::onLevelUnload);
+        MinecraftForge.EVENT_BUS.addListener(WorkWarehouseBlockEntity::onLevelUnload);
     }
 
     private static void commonSetup(FMLCommonSetupEvent event) {
@@ -167,7 +165,7 @@ public class CreateImp {
 
         ItemStack stack = player.getItemInHand(event.getHand());
         if (!(stack.getItem() instanceof NetworkManagerItem)) return;
-        if (!stack.has(ModDataComponents.NETWORK_SELECTED_STATE.get())) return;
+        if (!ItemData.hasSelectedState(stack)) return;
 
         BlockEntity be = player.level().getBlockEntity(event.getPos());
         if (be == null) return;

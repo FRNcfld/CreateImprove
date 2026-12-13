@@ -4,7 +4,6 @@ import com.molox.createimp.block.template_panel.TemplatePanelBehaviour;
 import com.molox.createimp.block.template_panel.TemplatePanelBlock;
 import com.molox.createimp.block.template_panel.TemplatePanelBlockEntity;
 import com.molox.createimp.network.OpenNetworkManagerGuiPacket;
-import com.molox.createimp.registry.ModDataComponents;
 import com.molox.createimp.registry.ModMenuTypes;
 import com.molox.createimp.screen.NetworkManagerLabelEditorMenu;
 import com.simibubi.create.Create;
@@ -46,13 +45,13 @@ public class NetworkManagerItem extends Item {
 
     @Override
     public boolean isFoil(ItemStack stack) {
-        return stack.has(ModDataComponents.NETWORK_SELECTED_STATE.get());
+        return ItemData.hasSelectedState(stack);
     }
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
         super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
-        NetworkSelectedState state = stack.get(ModDataComponents.NETWORK_SELECTED_STATE.get());
+        NetworkSelectedState state = ItemData.getSelectedState(stack);
         if (state == null) return;
         net.minecraft.network.chat.MutableComponent line =
                 Component.translatable("createimp.hud.network_manager.selected_prefix")
@@ -63,8 +62,7 @@ public class NetworkManagerItem extends Item {
     }
 
     private static List<NetworkLabel> getLabels(ItemStack stack) {
-        List<NetworkLabel> labels = stack.get(ModDataComponents.NETWORK_MANAGER_LABELS.get());
-        return labels != null ? labels : Collections.emptyList();
+        return ItemData.getLabels(stack);
     }
 
     @Override
@@ -88,7 +86,7 @@ public class NetworkManagerItem extends Item {
         Player player = context.getPlayer();
         if (player == null) return InteractionResult.PASS;
         if (player.isShiftKeyDown()) return InteractionResult.PASS;
-        if (!stack.has(ModDataComponents.NETWORK_SELECTED_STATE.get())) return InteractionResult.PASS;
+        if (!ItemData.hasSelectedState(stack)) return InteractionResult.PASS;
 
         Level level = context.getLevel();
         BlockEntity be = level.getBlockEntity(context.getClickedPos());

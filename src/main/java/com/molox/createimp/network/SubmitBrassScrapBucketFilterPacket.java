@@ -17,7 +17,7 @@ public record SubmitBrassScrapBucketFilterPacket(
 ) implements CustomPacketPayload {
 
     public static final Type<SubmitBrassScrapBucketFilterPacket> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "submit_brass_scrap_bucket_filter"));
+            new Type<>(new ResourceLocation(CreateImp.MODID, "submit_brass_scrap_bucket_filter"));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, SubmitBrassScrapBucketFilterPacket> STREAM_CODEC =
             new StreamCodec<>() {

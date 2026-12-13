@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 public class MixinClipboardScreen {
 
     private static final ResourceLocation CLIPBOARD_FREQUENCY_TEXTURE =
-            ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "textures/gui/clipboard_frequency.png");
+            new ResourceLocation(CreateImp.MODID, "textures/gui/clipboard_frequency.png");
 
     @ModifyVariable(
             method = "renderWindow(Lnet/minecraft/client/gui/GuiGraphics;IIF)V",

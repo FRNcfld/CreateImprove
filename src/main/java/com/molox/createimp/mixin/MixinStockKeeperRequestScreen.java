@@ -47,19 +47,19 @@ public abstract class MixinStockKeeperRequestScreen implements StockKeeperReques
 
     @Unique
     private static final ResourceLocation TEMPLATE_SLOT_BG =
-            ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "textures/gui/stock_keeper_template_slot_bg.png");
+            new ResourceLocation(CreateImp.MODID, "textures/gui/stock_keeper_template_slot_bg.png");
 
     @Unique
     private static final ResourceLocation TEMPLATE_REQUEST_SLOT_BG =
-            ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "textures/gui/stock_keeper_template_request_slot_bg.png");
+            new ResourceLocation(CreateImp.MODID, "textures/gui/stock_keeper_template_request_slot_bg.png");
 
     @Unique
     private static final ResourceLocation TEMPLATE_SLOT_BG_2 =
-            ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "textures/gui/stock_keeper_template_slot_bg2.png");
+            new ResourceLocation(CreateImp.MODID, "textures/gui/stock_keeper_template_slot_bg2.png");
 
     @Unique
     private static final ResourceLocation TEMPLATE_REQUEST_SLOT_BG_2 =
-            ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "textures/gui/stock_keeper_template_request_slot_bg2.png");
+            new ResourceLocation(CreateImp.MODID, "textures/gui/stock_keeper_template_request_slot_bg2.png");
 
     @Unique
     private static boolean createimp$isStyle2() {
@@ -558,7 +558,7 @@ public abstract class MixinStockKeeperRequestScreen implements StockKeeperReques
     private static boolean createimp$hasMatchingTemplate(List<BigItemStack> tokens, ItemStack displayStack) {
         for (BigItemStack token : tokens) {
             TemplateOrderTarget target = TemplateOrderTokenHelper.getTarget(token.stack);
-            if (target != null && ItemStack.isSameItemSameComponents(target.display(), displayStack)) {
+            if (target != null && ItemStack.isSameItemSameTags(target.display(), displayStack)) {
                 return true;
             }
         }
@@ -681,7 +681,7 @@ public abstract class MixinStockKeeperRequestScreen implements StockKeeperReques
                 continue;
             }
             TemplateOrderTarget candidateTarget = TemplateOrderTokenHelper.getTarget(candidate.stack);
-            if (candidateTarget != null && ItemStack.isSameItemSameComponents(candidateTarget.display(), targetDisplay)) {
+            if (candidateTarget != null && ItemStack.isSameItemSameTags(candidateTarget.display(), targetDisplay)) {
                 return candidate;
             }
         }

@@ -15,7 +15,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 public record SaveLinkedControllerTextPacket(int containerId, int button, String text, boolean delete)
         implements CustomPacketPayload {
     public static final Type<SaveLinkedControllerTextPacket> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "save_linked_controller_text"));
+            new Type<>(new ResourceLocation(CreateImp.MODID, "save_linked_controller_text"));
     public static final StreamCodec<RegistryFriendlyByteBuf, SaveLinkedControllerTextPacket> STREAM_CODEC =
             StreamCodec.of((buf, packet) -> {
                 buf.writeVarInt(packet.containerId());

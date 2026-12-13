@@ -9,8 +9,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.registries.RegisterEvent;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.registries.RegisterEvent;
 
 /**
  * 让批量理包机也能被机械动力的动力臂识别为存放/取出物品的目标，完全对标原版
@@ -32,7 +32,7 @@ public class BatchRepackagerArmInteraction {
 
     private static void registerType(RegisterEvent event) {
         event.register(CreateRegistries.ARM_INTERACTION_POINT_TYPE, helper ->
-                helper.register(ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "batch_repackager"),
+                helper.register(new ResourceLocation(CreateImp.MODID, "batch_repackager"),
                         new BatchRepackagerType()));
     }
 

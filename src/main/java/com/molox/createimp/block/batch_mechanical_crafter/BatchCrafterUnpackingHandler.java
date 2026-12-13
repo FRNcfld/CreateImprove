@@ -18,8 +18,8 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import net.minecraftforge.items.ItemHandlerHelper;
+import net.minecraftforge.items.ItemStackHandler;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -118,7 +118,7 @@ public enum BatchCrafterUnpackingHandler implements UnpackingHandler {
             if (slot.stack.isEmpty() || slot.count <= 0) continue;
             ItemStack key = null;
             for (ItemStack existingKey : perBatchNeedByItem.keySet()) {
-                if (ItemStack.isSameItemSameComponents(existingKey, slot.stack)) {
+                if (ItemStack.isSameItemSameTags(existingKey, slot.stack)) {
                     key = existingKey;
                     break;
                 }
@@ -145,7 +145,7 @@ public enum BatchCrafterUnpackingHandler implements UnpackingHandler {
             int perBatchNeed = e.getValue();
             int available = 0;
             for (ItemStack item : items) {
-                if (ItemStack.isSameItemSameComponents(item, material))
+                if (ItemStack.isSameItemSameTags(item, material))
                     available += item.getCount();
             }
             maxBatches = Math.min(maxBatches, available / Math.max(perBatchNeed, 1));
@@ -168,7 +168,7 @@ public enum BatchCrafterUnpackingHandler implements UnpackingHandler {
             ItemStack combined = ItemStack.EMPTY;
             for (ItemStack item : items) {
                 if (collected >= needed) break;
-                if (item.isEmpty() || !ItemStack.isSameItemSameComponents(item, slot.stack)) continue;
+                if (item.isEmpty() || !ItemStack.isSameItemSameTags(item, slot.stack)) continue;
                 int take = Math.min(needed - collected, item.getCount());
                 if (take <= 0) continue;
                 if (combined.isEmpty()) {
@@ -396,7 +396,7 @@ public enum BatchCrafterUnpackingHandler implements UnpackingHandler {
         if (first.width() != other.width() || first.height() != other.height()) return false;
         for (int i = 0; i < first.slots().size(); i++) {
             BigItemStack a = first.slots().get(i), b = other.slots().get(i);
-            if (a.count != b.count || !ItemStack.isSameItemSameComponents(a.stack, b.stack)) return false;
+            if (a.count != b.count || !ItemStack.isSameItemSameTags(a.stack, b.stack)) return false;
         }
         return true;
     }

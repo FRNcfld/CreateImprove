@@ -12,7 +12,7 @@ public record OpenRedstoneLinkRouterGuiPacket(
 ) implements CustomPacketPayload {
 
     public static final Type<OpenRedstoneLinkRouterGuiPacket> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "open_redstone_link_router_gui"));
+            new Type<>(new ResourceLocation(CreateImp.MODID, "open_redstone_link_router_gui"));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, OpenRedstoneLinkRouterGuiPacket> STREAM_CODEC =
             StreamCodec.of(

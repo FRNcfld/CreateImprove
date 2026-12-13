@@ -35,7 +35,7 @@ import java.util.List;
  */
 public class RedstoneLinkRouterSetItemScreen extends AbstractSimiContainerScreen<RedstoneLinkRouterSetItemMenu> {
 
-    private static final ResourceLocation BACKGROUND_TEXTURE = ResourceLocation.fromNamespaceAndPath(
+    private static final ResourceLocation BACKGROUND_TEXTURE = new ResourceLocation(
             CreateImp.MODID, "textures/gui/redstone_link_router/router_item_set.png");
     private static final int BACKGROUND_U = 16;
     private static final int BACKGROUND_V = 160;

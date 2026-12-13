@@ -32,7 +32,7 @@ public class CreateImpJeiPlugin implements IModPlugin {
 
     @Override
     public ResourceLocation getPluginUid() {
-        return ResourceLocation.fromNamespaceAndPath("createimp", "jei_plugin");
+        return new ResourceLocation("createimp", "jei_plugin");
     }
 
     @Override

@@ -1,10 +1,10 @@
 package com.molox.createimp.mixin;
+import com.molox.createimp.item.ItemData;
 
 import com.molox.createimp.CreateImp;
 import com.molox.createimp.client.ClientCreativeSyncHelper;
 import com.molox.createimp.item.NetworkManagerItem;
 import com.molox.createimp.item.NetworkSelectedState;
-import com.molox.createimp.registry.ModDataComponents;
 import com.molox.createimp.util.PackageUnpackHelper;
 import com.simibubi.create.content.logistics.packagerLink.LogisticallyLinkedBlockItem;
 import net.minecraft.world.entity.player.Inventory;
@@ -32,11 +32,11 @@ public class MixinAbstractContainerMenu {
         if (clickType == ClickType.PICKUP && button == 1 && slotId >= 0 && slotId < menu.slots.size()) {
             ItemStack carried = menu.getCarried();
             if (carried.getItem() instanceof NetworkManagerItem
-                    && carried.has(ModDataComponents.NETWORK_SELECTED_STATE.get())) {
+                    && ItemData.hasSelectedState(carried)) {
                 Slot targetSlot = menu.slots.get(slotId);
                 ItemStack target = targetSlot.getItem();
                 if (!target.isEmpty() && target.getItem() instanceof LogisticallyLinkedBlockItem) {
-                    NetworkSelectedState state = carried.get(ModDataComponents.NETWORK_SELECTED_STATE.get());
+                    NetworkSelectedState state = ItemData.getSelectedState(carried);
                     if (player.level().isClientSide()) {
                         if (player.isCreative()) {
                             // resolveInventoryMenuSlot 返回的是 inventoryMenu 的槽位序号（1-45）

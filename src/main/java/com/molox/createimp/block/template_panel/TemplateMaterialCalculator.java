@@ -151,7 +151,7 @@ public final class TemplateMaterialCalculator {
             if (!(obj instanceof StockKey other)) {
                 return false;
             }
-            return this.network.equals(other.network) && ItemStack.isSameItemSameComponents(this.sample, other.sample);
+            return this.network.equals(other.network) && ItemStack.isSameItemSameTags(this.sample, other.sample);
         }
 
         @Override
@@ -169,7 +169,7 @@ public final class TemplateMaterialCalculator {
             if (!(obj instanceof ItemOnlyKey other)) {
                 return false;
             }
-            return ItemStack.isSameItemSameComponents(this.sample, other.sample);
+            return ItemStack.isSameItemSameTags(this.sample, other.sample);
         }
 
         @Override
@@ -617,7 +617,7 @@ public final class TemplateMaterialCalculator {
         for (Map.Entry<ItemStack, List<TemplatePanelPosition>> group : groups.entrySet()) {
             int n = 0;
             for (ItemStack cell : craftingArrangement) {
-                if (!cell.isEmpty() && ItemStack.isSameItemSameComponents(cell, group.getKey())) {
+                if (!cell.isEmpty() && ItemStack.isSameItemSameTags(cell, group.getKey())) {
                     n++;
                 }
             }

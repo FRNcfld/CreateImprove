@@ -18,7 +18,7 @@ public record SaveBrassScrapBucketConfigPacket(
 ) implements CustomPacketPayload {
 
     public static final Type<SaveBrassScrapBucketConfigPacket> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "save_brass_scrap_bucket_config"));
+            new Type<>(new ResourceLocation(CreateImp.MODID, "save_brass_scrap_bucket_config"));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, SaveBrassScrapBucketConfigPacket> STREAM_CODEC =
             new StreamCodec<>() {

@@ -47,7 +47,7 @@ import java.util.stream.Collectors;
 public class TemplatePanelScreen extends AbstractSimiScreen {
 
     private static final net.minecraft.resources.ResourceLocation DEMAND_MODE_ICON =
-            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+            new net.minecraft.resources.ResourceLocation(
                     com.molox.createimp.CreateImp.MODID, "textures/gui/demand_request_button.png");
     private AddressEditBox addressBox;
     private IconButton confirmButton;
@@ -505,7 +505,7 @@ public class TemplatePanelScreen extends AbstractSimiScreen {
             for (int i = 0; i < this.inputConfig.size(); ++i) {
                 BigItemStack stackInConfig = this.inputConfig.get(i);
                 int amount = this.craftingActive
-                        ? (int) this.craftingIngredients.stream().filter(b -> !b.stack.isEmpty() && ItemStack.isSameItemSameComponents(b.stack, stackInConfig.stack)).count()
+                        ? (int) this.craftingIngredients.stream().filter(b -> !b.stack.isEmpty() && ItemStack.isSameItemSameTags(b.stack, stackInConfig.stack)).count()
                         : stackInConfig.count;
                 inputs.put(this.connections.get(i).from, amount);
             }

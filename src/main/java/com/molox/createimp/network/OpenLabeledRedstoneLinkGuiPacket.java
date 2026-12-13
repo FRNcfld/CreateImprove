@@ -13,7 +13,7 @@ public record OpenLabeledRedstoneLinkGuiPacket(
 ) implements CustomPacketPayload {
 
     public static final Type<OpenLabeledRedstoneLinkGuiPacket> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "open_labeled_redstone_link_gui"));
+            new Type<>(new ResourceLocation(CreateImp.MODID, "open_labeled_redstone_link_gui"));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, OpenLabeledRedstoneLinkGuiPacket> STREAM_CODEC =
             StreamCodec.of(

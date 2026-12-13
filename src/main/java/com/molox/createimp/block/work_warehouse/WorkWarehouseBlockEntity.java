@@ -37,8 +37,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import net.minecraftforge.items.ItemHandlerHelper;
+import net.minecraftforge.items.ItemStackHandler;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.ArrayList;
@@ -154,13 +154,13 @@ public class WorkWarehouseBlockEntity extends SmartBlockEntity implements IHaveG
      * 真实仓库、点不进详情界面的"幽灵"进程（旧对象和新加载的真实对象同时
      * 出现在同一个网络频率下）。
      * <p>
-     * 在 {@link CreateImp} 里通过 {@code NeoForge.EVENT_BUS} 订阅
+     * 在 {@link CreateImp} 里通过 {@code MinecraftForge.EVENT_BUS} 订阅
      * {@code LevelEvent.Unload} 调用到这里；这个事件双端都会收到，服务端卸载
      * 时清理 {@link #ACTIVE_REGISTRY}，客户端卸载时清理
      * {@link #ACTIVE_REGISTRY_CLIENT}，按"是否属于这个正在卸载的关卡对象"精确
      * 过滤，不会误清其他仍在加载的维度。
      */
-    public static void onLevelUnload(net.neoforged.neoforge.event.level.LevelEvent.Unload event) {
+    public static void onLevelUnload(net.minecraftforge.event.level.LevelEvent.Unload event) {
         net.minecraft.world.level.LevelAccessor level = event.getLevel();
         boolean clientSide = level.isClientSide();
         Map<UUID, Set<WorkWarehouseBlockEntity>> registry = registryFor(clientSide);
@@ -469,7 +469,7 @@ public class WorkWarehouseBlockEntity extends SmartBlockEntity implements IHaveG
     }
 
     /**
-     * 把同一种物品（按 {@link ItemStack#isSameItemSameComponents}）的数量
+     * 把同一种物品（按 {@link ItemStack#isSameItemSameTags}）的数量
      * 合并到一起，用于日志内容展示——同一次事件里同一种物品可能因为分批
      * 提取/请求而拆成多个 {@code ItemStack}，日志里应该显示合并后的总量。
      */
@@ -481,7 +481,7 @@ public class WorkWarehouseBlockEntity extends SmartBlockEntity implements IHaveG
             }
             boolean found = false;
             for (int i = 0; i < merged.size(); i++) {
-                if (ItemStack.isSameItemSameComponents(merged.get(i), item)) {
+                if (ItemStack.isSameItemSameTags(merged.get(i), item)) {
                     merged.set(i, merged.get(i).copyWithCount(merged.get(i).getCount() + item.getCount()));
                     found = true;
                     break;
@@ -728,7 +728,7 @@ public class WorkWarehouseBlockEntity extends SmartBlockEntity implements IHaveG
             int extractedTotal = 0;
             while (remainingToExtract > 0) {
                 ItemStack extracted = extractBehaviour.extract(ItemHelper.ExtractionCountMode.UPTO, remainingToExtract,
-                        stack -> ItemStack.isSameItemSameComponents(stack, toMatch));
+                        stack -> ItemStack.isSameItemSameTags(stack, toMatch));
                 if (extracted.isEmpty()) {
                     break;
                 }
@@ -884,7 +884,7 @@ public class WorkWarehouseBlockEntity extends SmartBlockEntity implements IHaveG
             return;
         }
         for (ItemMatchAmount m : list) {
-            if (ItemStack.isSameItemSameComponents(m.sample, item)) {
+            if (ItemStack.isSameItemSameTags(m.sample, item)) {
                 m.count += count;
                 return;
             }
@@ -894,7 +894,7 @@ public class WorkWarehouseBlockEntity extends SmartBlockEntity implements IHaveG
 
     private static int takeMatchAmount(List<ItemMatchAmount> list, ItemStack item, int want) {
         for (ItemMatchAmount m : list) {
-            if (ItemStack.isSameItemSameComponents(m.sample, item)) {
+            if (ItemStack.isSameItemSameTags(m.sample, item)) {
                 int take = Math.min(want, m.count);
                 m.count -= take;
                 return take;
@@ -919,7 +919,7 @@ public class WorkWarehouseBlockEntity extends SmartBlockEntity implements IHaveG
             int toConsume = originalCount;
             for (int i = 0; i < working.size() && toConsume > 0; i++) {
                 WorkWarehouseTemplateSnapshot.DemandEntry entry = working.get(i);
-                if (entry == null || !ItemStack.isSameItemSameComponents(entry.item(), item)) {
+                if (entry == null || !ItemStack.isSameItemSameTags(entry.item(), item)) {
                     continue;
                 }
                 int consumed = Math.min(entry.amount(), toConsume);
@@ -1054,7 +1054,7 @@ public class WorkWarehouseBlockEntity extends SmartBlockEntity implements IHaveG
         int toConsume = arrived.getCount();
         List<WorkWarehouseTemplateSnapshot.InTransitEntry> updated = new ArrayList<>();
         for (WorkWarehouseTemplateSnapshot.InTransitEntry entry : inTransitList) {
-            if (toConsume > 0 && ItemStack.isSameItemSameComponents(entry.item(), arrived)) {
+            if (toConsume > 0 && ItemStack.isSameItemSameTags(entry.item(), arrived)) {
                 int consumed = Math.min(entry.amount(), toConsume);
                 toConsume -= consumed;
                 int remaining = entry.amount() - consumed;
@@ -1072,7 +1072,7 @@ public class WorkWarehouseBlockEntity extends SmartBlockEntity implements IHaveG
         int total = 0;
         for (WorkWarehouseTemplateSnapshot.InTransitEntry entry : inTransitList) {
             if (entry.ownerNode() == ownerNode && entry.network().equals(network)
-                    && ItemStack.isSameItemSameComponents(entry.item(), item)) {
+                    && ItemStack.isSameItemSameTags(entry.item(), item)) {
                 total += entry.amount();
             }
         }
@@ -1083,7 +1083,7 @@ public class WorkWarehouseBlockEntity extends SmartBlockEntity implements IHaveG
         for (int i = 0; i < inTransitList.size(); i++) {
             WorkWarehouseTemplateSnapshot.InTransitEntry entry = inTransitList.get(i);
             if (entry.ownerNode() == ownerNode && entry.network().equals(network)
-                    && ItemStack.isSameItemSameComponents(entry.item(), item)) {
+                    && ItemStack.isSameItemSameTags(entry.item(), item)) {
                 inTransitList.set(i, new WorkWarehouseTemplateSnapshot.InTransitEntry(network, item.copy(), entry.amount() + amount, ownerNode));
                 return;
             }
@@ -1095,7 +1095,7 @@ public class WorkWarehouseBlockEntity extends SmartBlockEntity implements IHaveG
         int total = 0;
         for (int i = 0; i < handler.getSlots(); i++) {
             ItemStack s = handler.getStackInSlot(i);
-            if (!s.isEmpty() && ItemStack.isSameItemSameComponents(s, sample)) {
+            if (!s.isEmpty() && ItemStack.isSameItemSameTags(s, sample)) {
                 total += s.getCount();
             }
         }
@@ -1119,12 +1119,12 @@ public class WorkWarehouseBlockEntity extends SmartBlockEntity implements IHaveG
         int remaining = amount;
         for (int i = 0; i < handler.getSlots() && remaining > 0; i++) {
             ItemStack s = handler.getStackInSlot(i);
-            if (s.isEmpty() || !ItemStack.isSameItemSameComponents(s, sample)) {
+            if (s.isEmpty() || !ItemStack.isSameItemSameTags(s, sample)) {
                 continue;
             }
             while (remaining > 0) {
                 ItemStack current = handler.getStackInSlot(i);
-                if (current.isEmpty() || !ItemStack.isSameItemSameComponents(current, sample)) {
+                if (current.isEmpty() || !ItemStack.isSameItemSameTags(current, sample)) {
                     break;
                 }
                 int want = Math.min(remaining, current.getCount());
@@ -2175,7 +2175,7 @@ public class WorkWarehouseBlockEntity extends SmartBlockEntity implements IHaveG
      */
     public void setRequestedProduct(ItemStack item, int amount) {
         // 归一化数量为 1——真实数量由 amount 单独承载。requestedProduct
-        // 用的是原版 ItemStack.CODEC 直接编码，这个 codec 对内部 count 字段
+        // 用的是原版 com.molox.createimp.util.StackCodec.CODEC 直接编码，这个 codec 对内部 count 字段
         // 做了 [1,99] 范围校验，如果调用方传进来的 item 本身就带着请求的
         // 真实数量（有可能远超 99），这个字段会编码失败，导致整个方块实体
         // 的存档写入失败（和之前 LogEntries/DemandEntry 那几处是同一类问题）。
@@ -2273,7 +2273,7 @@ public class WorkWarehouseBlockEntity extends SmartBlockEntity implements IHaveG
         address = tag.getString("Address");
         targetAddress = tag.getString("TargetAddress");
         requestedProduct = tag.contains("RequestedProduct")
-                ? CatnipCodecUtils.decode(ItemStack.CODEC, registries, tag.get("RequestedProduct")).orElse(ItemStack.EMPTY)
+                ? CatnipCodecUtils.decode(com.molox.createimp.util.StackCodec.CODEC, registries, tag.get("RequestedProduct")).orElse(ItemStack.EMPTY)
                 : ItemStack.EMPTY;
         requestedAmount = tag.getInt("RequestedAmount");
         activationGameTime = tag.getLong("ActivationGameTime");
@@ -2349,7 +2349,7 @@ public class WorkWarehouseBlockEntity extends SmartBlockEntity implements IHaveG
         super.write(tag, registries, clientPacket);
         tag.putString("Address", address);
         tag.putString("TargetAddress", targetAddress);
-        CatnipCodecUtils.encode(ItemStack.CODEC, registries, requestedProduct)
+        CatnipCodecUtils.encode(com.molox.createimp.util.StackCodec.CODEC, registries, requestedProduct)
                 .ifPresent(encoded -> tag.put("RequestedProduct", encoded));
         tag.putInt("RequestedAmount", requestedAmount);
         tag.putLong("ActivationGameTime", activationGameTime);

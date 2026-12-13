@@ -8,9 +8,9 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import net.minecraftforge.items.IItemHandler;
+import net.minecraftforge.items.ItemHandlerHelper;
+import net.minecraftforge.items.ItemStackHandler;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -158,7 +158,7 @@ public class PackageUnpackHelper {
         public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
             if (slot < 0 || slot >= 9 || stack.isEmpty()) return stack;
             ItemStack existing = inv.getItem(slot);
-            if (!existing.isEmpty() && !ItemStack.isSameItemSameComponents(existing, stack)) {
+            if (!existing.isEmpty() && !ItemStack.isSameItemSameTags(existing, stack)) {
                 return stack;
             }
             int limit = Math.min(inv.getMaxStackSize(stack), stack.getMaxStackSize());
@@ -216,7 +216,7 @@ public class PackageUnpackHelper {
             if (slot < 0 || slot >= 27 || stack.isEmpty()) return stack;
             int realSlot = slot + 9;
             ItemStack existing = inv.getItem(realSlot);
-            if (!existing.isEmpty() && !ItemStack.isSameItemSameComponents(existing, stack)) {
+            if (!existing.isEmpty() && !ItemStack.isSameItemSameTags(existing, stack)) {
                 return stack;
             }
             int limit = Math.min(inv.getMaxStackSize(stack), stack.getMaxStackSize());
@@ -280,7 +280,7 @@ public class PackageUnpackHelper {
             Slot s = containerSlots.get(slot);
             if (!s.mayPlace(stack)) return stack;
             ItemStack existing = s.getItem();
-            if (!existing.isEmpty() && !ItemStack.isSameItemSameComponents(existing, stack)) {
+            if (!existing.isEmpty() && !ItemStack.isSameItemSameTags(existing, stack)) {
                 return stack;
             }
             int limit = s.getMaxStackSize(stack);

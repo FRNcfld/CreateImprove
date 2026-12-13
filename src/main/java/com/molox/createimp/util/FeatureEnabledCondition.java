@@ -1,14 +1,15 @@
 package com.molox.createimp.util;
 
+import com.google.gson.JsonObject;
 import com.molox.createimp.CreateImp;
 import com.molox.createimp.CreateImpConfig;
-import com.mojang.serialization.Codec;
-import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.neoforged.neoforge.common.conditions.ICondition;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.GsonHelper;
+import net.minecraftforge.common.crafting.conditions.ICondition;
+import net.minecraftforge.common.crafting.conditions.IConditionSerializer;
 
 /**
- * 配方JSON里的{@code neoforge:conditions}条件：按功能名读取
+ * 配方JSON里的{@code conditions}条件：按功能名读取
  * {@link com.molox.createimp.CreateImpConfig.FunctionConfig}对应的开关，
  * 关闭时这个条件在配方加载阶段就判定为false，配方从一开始就不会被收进
  * 配方管理器——JEI、原版工作台、其它模组读取配方管理器的任何功能都会认为
@@ -17,10 +18,30 @@ import net.neoforged.neoforge.common.conditions.ICondition;
  */
 public record FeatureEnabledCondition(String feature) implements ICondition {
 
-    public static final MapCodec<FeatureEnabledCondition> CODEC = RecordCodecBuilder.mapCodec(
-            builder -> builder
-                    .group(Codec.STRING.fieldOf("feature").forGetter(FeatureEnabledCondition::feature))
-                    .apply(builder, FeatureEnabledCondition::new));
+    public static final ResourceLocation ID = new ResourceLocation(CreateImp.MODID, "feature_enabled");
+
+    public static final IConditionSerializer<FeatureEnabledCondition> SERIALIZER =
+            new IConditionSerializer<>() {
+                @Override
+                public void write(JsonObject json, FeatureEnabledCondition value) {
+                    json.addProperty("feature", value.feature());
+                }
+
+                @Override
+                public FeatureEnabledCondition read(JsonObject json) {
+                    return new FeatureEnabledCondition(GsonHelper.getAsString(json, "feature"));
+                }
+
+                @Override
+                public ResourceLocation getID() {
+                    return ID;
+                }
+            };
+
+    @Override
+    public ResourceLocation getID() {
+        return ID;
+    }
 
     @Override
     public boolean test(IContext context) {
@@ -35,11 +56,6 @@ public record FeatureEnabledCondition(String feature) implements ICondition {
             case "redstone_link_router" -> config.redstoneLinkRouterEnabled;
             default -> true;
         };
-    }
-
-    @Override
-    public MapCodec<? extends ICondition> codec() {
-        return CODEC;
     }
 
     @Override

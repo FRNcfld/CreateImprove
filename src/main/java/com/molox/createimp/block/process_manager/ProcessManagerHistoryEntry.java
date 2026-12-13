@@ -20,7 +20,7 @@ public record ProcessManagerHistoryEntry(ItemStack requestedProduct, int request
                                          boolean logTruncated) {
     /**
      * 防御性归一化：requestedProduct 只是类型标记，真实数量由
-     * requestedAmount 单独承载。原版 ItemStack.CODEC 对内部 count 字段做了
+     * requestedAmount 单独承载。原版 com.molox.createimp.util.StackCodec.CODEC 对内部 count 字段做了
      * [1,99] 范围校验，一旦意外传入带着真实数量的物品（可能远超 99）会
      * 导致这条历史记录编码失败、进而拖累整个历史列表都存不进存档。
      */
@@ -29,7 +29,7 @@ public record ProcessManagerHistoryEntry(ItemStack requestedProduct, int request
     }
 
     public static final Codec<ProcessManagerHistoryEntry> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            ItemStack.CODEC.fieldOf("product").forGetter(ProcessManagerHistoryEntry::requestedProduct),
+            com.molox.createimp.util.StackCodec.CODEC.fieldOf("product").forGetter(ProcessManagerHistoryEntry::requestedProduct),
             Codec.INT.fieldOf("amount").forGetter(ProcessManagerHistoryEntry::requestedAmount),
             Codec.LONG.fieldOf("completion_time").forGetter(ProcessManagerHistoryEntry::completionGameTime),
             WorkWarehouseTemplateSnapshot.LogEntry.CODEC.listOf().fieldOf("logs").forGetter(ProcessManagerHistoryEntry::logEntries),

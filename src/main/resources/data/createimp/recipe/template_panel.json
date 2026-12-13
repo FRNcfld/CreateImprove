@@ -1,5 +1,5 @@
 {
-  "neoforge:conditions": [
+  "conditions": [
     {
       "type": "createimp:feature_enabled",
       "feature": "template_system"
@@ -15,7 +15,7 @@
     }
   ],
   "result": {
-    "id": "createimp:template_panel",
-    "count": 1
+    "count": 1,
+    "item": "createimp:template_panel"
   }
 }

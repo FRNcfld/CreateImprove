@@ -1,5 +1,5 @@
 {
-  "neoforge:conditions": [
+  "conditions": [
     {
       "type": "createimp:feature_enabled",
       "feature": "network_manager"
@@ -15,6 +15,6 @@
     }
   ],
   "result": {
-    "id": "createimp:network_manager"
+    "item": "createimp:network_manager"
   }
 }

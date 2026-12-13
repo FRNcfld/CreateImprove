@@ -1,5 +1,5 @@
 {
-  "neoforge:conditions": [
+  "conditions": [
     {
       "type": "createimp:feature_enabled",
       "feature": "brass_scrap_bucket"
@@ -18,6 +18,6 @@
     }
   ],
   "result": {
-    "id": "createimp:brass_scrap_bucket"
+    "item": "createimp:brass_scrap_bucket"
   }
 }

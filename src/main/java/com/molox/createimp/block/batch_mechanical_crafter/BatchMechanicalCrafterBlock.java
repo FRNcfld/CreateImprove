@@ -188,7 +188,7 @@ public class BatchMechanicalCrafterBlock extends HorizontalKineticBlock
                 }
                 return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
             }
-            if (!isHand && !ItemStack.isSameItemSameComponents(stack, inSlot))
+            if (!isHand && !ItemStack.isSameItemSameTags(stack, inSlot))
                 return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
             if (level.isClientSide) return ItemInteractionResult.SUCCESS;
             player.getInventory().placeItemBackInInventory(inSlot);

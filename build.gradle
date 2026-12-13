@@ -33,17 +33,22 @@ sourceSets.main.resources {
 }
 
 repositories {
+    // Locally pre-downloaded Create/Ponder/Flywheel/Cloth jars. This avoids the
+    // very slow international Maven hosts during ordinary development.
+    maven { url = uri("${buildDir}/local-maven") }
+
     // China mirror for ForgeGradle's Minecraft/Forge artifacts. The official
     // maven.minecraftforge.net is often extremely slow here and makes the
     // userdev download look "stuck".
     maven {
         name = 'BMCLAPI Forge'
         url = 'https://bmclapi2.bangbang93.com/maven/'
+        content { includeGroupByRegex 'net\\.minecraftforge.*' }
     }
-    maven {
-        name = 'BMCLAPI Libraries'
-        url = 'https://bmclapi2.bangbang93.com/libraries/'
-    }
+    // Mojang libraries (LWJGL etc.) for ForgeGradle's run/compile classpaths.
+    maven { url = 'https://bmclapi2.bangbang93.com/libraries/' }
+    // China mirror for Maven Central artifacts used by ForgeGradle tooling.
+    maven { url = 'https://maven.aliyun.com/repository/public' }
     mavenCentral()
     maven { url = 'https://maven.minecraftforge.net/' }
     maven { url = 'https://repo.spongepowered.org/repository/maven-public/' }
@@ -123,8 +128,9 @@ dependencies {
     //-----------------------------依赖模组-----------------------------------
     // Create 6.0.8 for 1.20.1, following the official Create addon dependency guide:
     // https://wiki.createmod.net/developers/depend-on-create/forge-1.20.1
-    implementation(fg.deobf("com.simibubi.create:create-${minecraft_version}:${create_version}:slim") { transitive = false })
+    implementation(fg.deobf("com.simibubi.create:create-${minecraft_version}:${create_version}") { transitive = false })
     implementation(fg.deobf("net.createmod.ponder:Ponder-Forge-${minecraft_version}:${ponder_version}"))
+    implementation(fg.deobf("net.createmod.catnip:Catnip-Forge-${minecraft_version}:${catnip_version}"))
     compileOnly(fg.deobf("dev.engine-room.flywheel:flywheel-forge-api-${minecraft_version}:${flywheel_version}"))
     runtimeOnly(fg.deobf("dev.engine-room.flywheel:flywheel-forge-${minecraft_version}:${flywheel_version}"))
     // Registrate is supplied by Create's JarJar at runtime. Resolve it from a

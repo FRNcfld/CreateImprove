@@ -16,7 +16,7 @@ public record SaveLabeledRedstoneLinkConfigPacket(
 ) implements CustomPacketPayload {
 
     public static final Type<SaveLabeledRedstoneLinkConfigPacket> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "save_labeled_redstone_link_config"));
+            new Type<>(new ResourceLocation(CreateImp.MODID, "save_labeled_redstone_link_config"));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, SaveLabeledRedstoneLinkConfigPacket> STREAM_CODEC =
             StreamCodec.of(

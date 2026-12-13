@@ -33,7 +33,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import org.jetbrains.annotations.Nullable;
 
 public class TemplatePanelConnectionHandler {
@@ -217,7 +217,7 @@ public class TemplatePanelConnectionHandler {
     }
 
     public static void onRightClick(PlayerInteractEvent.RightClickBlock event) {
-        if (event.getSide() != net.neoforged.fml.LogicalSide.CLIENT) {
+        if (event.getSide() != net.minecraftforge.fml.LogicalSide.CLIENT) {
             return;
         }
         if (connectingFrom == null || connectingFromBox == null) {

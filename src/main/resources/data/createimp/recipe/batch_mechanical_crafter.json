@@ -1,5 +1,5 @@
 {
-  "neoforge:conditions": [
+  "conditions": [
     {
       "type": "createimp:feature_enabled",
       "feature": "batch_crafting"
@@ -23,7 +23,7 @@
     }
   },
   "result": {
-    "id": "createimp:batch_mechanical_crafter",
-    "count": 1
+    "count": 1,
+    "item": "createimp:batch_mechanical_crafter"
   }
 }

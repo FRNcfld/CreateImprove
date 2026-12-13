@@ -28,7 +28,7 @@ public record OpenNetworkManagerEditorPacket(
 ) implements CustomPacketPayload {
 
     public static final Type<OpenNetworkManagerEditorPacket> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "open_network_manager_editor"));
+            new Type<>(new ResourceLocation(CreateImp.MODID, "open_network_manager_editor"));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, OpenNetworkManagerEditorPacket> STREAM_CODEC =
             StreamCodec.of(

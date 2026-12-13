@@ -277,7 +277,7 @@ public class BatchRecipeGridHandler {
                 entry.putInt("x", pair.getKey());
                 entry.putInt("y", pair.getValue());
                 if (!stack.isEmpty()) {
-                    // ItemStack.CODEC对count字段写死了[1,99]的范围限制（原版数据组件系统的硬限制，
+                    // com.molox.createimp.util.StackCodec.CODEC对count字段写死了[1,99]的范围限制（原版数据组件系统的硬限制，
                     // 无法绕过配置修改），而本模组的产出物品数量不设上限，可能远超99。
                     // 因此物品的身份/组件信息用count=1过codec保存，真实数量单独存成一个普通int字段，
                     // 读取时再手动设置回去，完全绕开codec对count的校验。

@@ -14,7 +14,7 @@ public record OpenWorkWarehouseGuiPacket(
 ) implements CustomPacketPayload {
 
     public static final Type<OpenWorkWarehouseGuiPacket> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "open_work_warehouse_gui"));
+            new Type<>(new ResourceLocation(CreateImp.MODID, "open_work_warehouse_gui"));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, OpenWorkWarehouseGuiPacket> STREAM_CODEC =
             StreamCodec.of(

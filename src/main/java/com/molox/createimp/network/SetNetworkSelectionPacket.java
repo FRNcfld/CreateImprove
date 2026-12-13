@@ -1,8 +1,8 @@
 package com.molox.createimp.network;
+import com.molox.createimp.item.ItemData;
 
 import com.molox.createimp.CreateImp;
 import com.molox.createimp.item.NetworkSelectedState;
-import com.molox.createimp.registry.ModDataComponents;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -22,7 +22,7 @@ public record SetNetworkSelectionPacket(
 ) implements CustomPacketPayload {
 
     public static final Type<SetNetworkSelectionPacket> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "set_network_selection"));
+            new Type<>(new ResourceLocation(CreateImp.MODID, "set_network_selection"));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, SetNetworkSelectionPacket> STREAM_CODEC =
             StreamCodec.of(
@@ -47,8 +47,7 @@ public record SetNetworkSelectionPacket(
         context.enqueueWork(() -> {
             ServerPlayer player = (ServerPlayer) context.player();
             ItemStack stack = player.getItemInHand(packet.hand());
-            stack.set(ModDataComponents.NETWORK_SELECTED_STATE.get(),
-                    new NetworkSelectedState(packet.labelName(), packet.networkId()));
+            ItemData.setSelectedState(stack, new NetworkSelectedState(packet.labelName(), packet.networkId()));
         });
     }
 }

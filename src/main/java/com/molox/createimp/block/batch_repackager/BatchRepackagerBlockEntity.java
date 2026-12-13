@@ -17,10 +17,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.minecraftforge.common.capabilities.RegisterCapabilitiesEvent;
+import net.minecraftforge.items.IItemHandler;
+import net.minecraftforge.items.ItemStackHandler;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -36,13 +36,7 @@ public class BatchRepackagerBlockEntity extends PackagerBlockEntity {
         super(typeIn, pos, state);
     }
 
-    public static void registerCapabilities(RegisterCapabilitiesEvent event) {
-        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK,
-                ModBlockEntityTypes.BATCH_REPACKAGER.get(),
-                (be, context) -> be.inventory);
-    }
-
-    @Override
+        @Override
     public boolean unwrapBox(ItemStack box, boolean simulate) {
         if (this.animationTicks > 0) {
             return false;
@@ -215,4 +209,15 @@ public class BatchRepackagerBlockEntity extends PackagerBlockEntity {
         this.queuedExitingPackages.addAll(boxesToExport);
         this.notifyUpdate();
     }
+
+    @Override
+    public <T> net.minecraftforge.common.util.LazyOptional<T> getCapability(
+            net.minecraftforge.common.capabilities.Capability<T> capability,
+            @javax.annotation.Nullable net.minecraft.core.Direction side) {
+        if (capability == net.minecraftforge.common.capabilities.ForgeCapabilities.ITEM_HANDLER) {
+            return net.minecraftforge.common.util.LazyOptional.of(() -> this.inventory).cast();
+        }
+        return super.getCapability(capability, side);
+    }
+
 }

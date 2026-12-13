@@ -11,7 +11,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+import net.minecraftforge.event.entity.player.ItemTooltipEvent;
 
 import java.util.List;
 
@@ -37,7 +37,7 @@ public class TemplateOrderTooltipHandler {
 
         int duplicateCount = 0;
         for (ItemStack display : currentTemplateDisplays) {
-            if (ItemStack.isSameItemSameComponents(display, target.display())) {
+            if (ItemStack.isSameItemSameTags(display, target.display())) {
                 duplicateCount++;
             }
         }

@@ -13,7 +13,7 @@ public record UpdateBrassScrapBucketAmountPacket(
 ) implements CustomPacketPayload {
 
     public static final Type<UpdateBrassScrapBucketAmountPacket> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "update_brass_scrap_bucket_amount"));
+            new Type<>(new ResourceLocation(CreateImp.MODID, "update_brass_scrap_bucket_amount"));
 
     public static final StreamCodec<ByteBuf, UpdateBrassScrapBucketAmountPacket> STREAM_CODEC =
             StreamCodec.composite(

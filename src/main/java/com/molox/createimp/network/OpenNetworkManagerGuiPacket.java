@@ -14,7 +14,7 @@ import java.util.List;
 public record OpenNetworkManagerGuiPacket(InteractionHand hand, List<NetworkLabel> labels) implements CustomPacketPayload {
 
     public static final Type<OpenNetworkManagerGuiPacket> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "open_network_manager_gui"));
+            new Type<>(new ResourceLocation(CreateImp.MODID, "open_network_manager_gui"));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, OpenNetworkManagerGuiPacket> STREAM_CODEC =
             StreamCodec.composite(

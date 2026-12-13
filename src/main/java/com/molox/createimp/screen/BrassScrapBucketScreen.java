@@ -25,7 +25,7 @@ import java.util.List;
 public class BrassScrapBucketScreen extends AbstractSimiContainerScreen<BrassScrapBucketMenu> {
 
     private static final ResourceLocation TEXTURE =
-            ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "textures/gui/brass_scrap_bucket.png");
+            new ResourceLocation(CreateImp.MODID, "textures/gui/brass_scrap_bucket.png");
 
     private static final int GUI_WIDTH = 182;
     private static final int GUI_TOP_HEIGHT = 79;

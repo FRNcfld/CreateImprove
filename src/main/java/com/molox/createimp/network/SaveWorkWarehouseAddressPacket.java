@@ -16,7 +16,7 @@ public record SaveWorkWarehouseAddressPacket(
 ) implements CustomPacketPayload {
 
     public static final Type<SaveWorkWarehouseAddressPacket> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "save_work_warehouse_address"));
+            new Type<>(new ResourceLocation(CreateImp.MODID, "save_work_warehouse_address"));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, SaveWorkWarehouseAddressPacket> STREAM_CODEC =
             StreamCodec.of(

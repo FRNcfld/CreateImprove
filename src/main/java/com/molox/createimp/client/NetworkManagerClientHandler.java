@@ -1,4 +1,5 @@
 package com.molox.createimp.client;
+import com.molox.createimp.item.ItemData;
 
 import com.molox.createimp.CreateImp;
 import com.molox.createimp.block.template_panel.TemplatePanelBehaviour;
@@ -7,7 +8,6 @@ import com.molox.createimp.block.template_panel.TemplatePanelConnectionHandler;
 import com.molox.createimp.item.NetworkManagerItem;
 import com.molox.createimp.item.NetworkSelectedState;
 import com.molox.createimp.network.ApplyNetworkPacket;
-import com.molox.createimp.registry.ModDataComponents;
 import com.molox.createimp.screen.NetworkManagerConfigScreen;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBlockEntity;
 import com.simibubi.create.content.logistics.packagerLink.LogisticallyLinkedBehaviour;
@@ -27,7 +27,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import org.apache.commons.lang3.tuple.Pair;
 
 import java.lang.reflect.Field;
@@ -59,7 +59,7 @@ public class NetworkManagerClientHandler {
     }
 
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
-        if (event.getSide() != net.neoforged.fml.LogicalSide.CLIENT) return;
+        if (event.getSide() != net.minecraftforge.fml.LogicalSide.CLIENT) return;
 
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
@@ -239,8 +239,8 @@ public class NetworkManagerClientHandler {
         for (InteractionHand hand : InteractionHand.values()) {
             ItemStack stack = player.getItemInHand(hand);
             if (stack.getItem() instanceof NetworkManagerItem
-                    && stack.has(ModDataComponents.NETWORK_SELECTED_STATE.get())) {
-                return stack.get(ModDataComponents.NETWORK_SELECTED_STATE.get());
+                    && ItemData.hasSelectedState(stack)) {
+                return ItemData.getSelectedState(stack);
             }
         }
         return null;

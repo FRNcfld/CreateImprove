@@ -8,7 +8,7 @@ import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import net.minecraftforge.items.ItemStackHandler;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -47,7 +47,7 @@ public abstract class MixinGhostItemMenuControllerText {
     }
 
     @Redirect(method = "quickMoveStack", at = @At(value = "INVOKE",
-            target = "Lnet/neoforged/neoforge/items/ItemStackHandler;getStackInSlot(I)Lnet/minecraft/world/item/ItemStack;"))
+            target = "Lnet/minecraftforge/items/ItemStackHandler;getStackInSlot(I)Lnet/minecraft/world/item/ItemStack;"))
     private ItemStack createimp$skipLockedGhostOnShift(ItemStackHandler inventory, int ghostSlot) {
         return createimp$locked(ghostSlot) ? new ItemStack(Items.BARRIER) : inventory.getStackInSlot(ghostSlot);
     }

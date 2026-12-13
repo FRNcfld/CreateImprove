@@ -21,7 +21,7 @@ public record TemplatePanelConnectionPacket(
 ) implements CustomPacketPayload {
 
     public static final CustomPacketPayload.Type<TemplatePanelConnectionPacket> TYPE =
-            new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "connect_template_panel"));
+            new CustomPacketPayload.Type<>(new ResourceLocation(CreateImp.MODID, "connect_template_panel"));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, TemplatePanelConnectionPacket> STREAM_CODEC = StreamCodec.composite(
             TemplatePanelPosition.STREAM_CODEC, TemplatePanelConnectionPacket::fromPos,

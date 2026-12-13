@@ -22,22 +22,22 @@ public class BatchCrafterCTBehaviour extends ConnectedTextureBehaviour.Base {
     private static final CTSpriteShiftEntry BATCH_CRAFTER_SIDE =
             CTSpriteShifter.getCT(
                     AllCTTypes.VERTICAL,
-                    ResourceLocation.fromNamespaceAndPath(NS, PREFIX + "batch_crafter_side"),
-                    ResourceLocation.fromNamespaceAndPath(NS, PREFIX + "batch_crafter_side_connected")
+                    new ResourceLocation(NS, PREFIX + "batch_crafter_side"),
+                    new ResourceLocation(NS, PREFIX + "batch_crafter_side_connected")
             );
 
     private static final CTSpriteShiftEntry BATCH_CRAFTER_OTHERSIDE =
             CTSpriteShifter.getCT(
                     AllCTTypes.HORIZONTAL,
-                    ResourceLocation.fromNamespaceAndPath(NS, PREFIX + "batch_crafter_side"),
-                    ResourceLocation.fromNamespaceAndPath(NS, PREFIX + "batch_crafter_side_connected")
+                    new ResourceLocation(NS, PREFIX + "batch_crafter_side"),
+                    new ResourceLocation(NS, PREFIX + "batch_crafter_side_connected")
             );
 
     private static final CTSpriteShiftEntry BATCH_BRASS_BLOCK =
             CTSpriteShifter.getCT(
                     AllCTTypes.OMNIDIRECTIONAL,
-                    ResourceLocation.fromNamespaceAndPath(NS, PREFIX + "batch_brass_block"),
-                    ResourceLocation.fromNamespaceAndPath(NS, PREFIX + "batch_brass_block_connected")
+                    new ResourceLocation(NS, PREFIX + "batch_brass_block"),
+                    new ResourceLocation(NS, PREFIX + "batch_brass_block_connected")
             );
 
     @Override

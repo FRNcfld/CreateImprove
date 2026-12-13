@@ -17,7 +17,7 @@ public record NetworkLabel(String name, ItemStack icon, Optional<UUID> networkId
 
     public static final Codec<NetworkLabel> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.STRING.fieldOf("name").forGetter(NetworkLabel::name),
-            ItemStack.CODEC.fieldOf("icon").forGetter(NetworkLabel::icon),
+            com.molox.createimp.util.StackCodec.CODEC.fieldOf("icon").forGetter(NetworkLabel::icon),
             UUID_CODEC.optionalFieldOf("networkId").forGetter(NetworkLabel::networkId)
     ).apply(instance, NetworkLabel::new));
 

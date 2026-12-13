@@ -1,4 +1,5 @@
 package com.molox.createimp.screen;
+import com.molox.createimp.item.ItemData;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.molox.createimp.item.NetworkLabel;
@@ -6,7 +7,6 @@ import com.molox.createimp.item.NetworkSelectedState;
 import com.molox.createimp.network.OpenNetworkManagerGuiPacket;
 import com.molox.createimp.network.SaveNetworkManagerDataPacket;
 import com.molox.createimp.network.SaveNetworkManagerSearchPacket;
-import com.molox.createimp.registry.ModDataComponents;
 import com.simibubi.create.foundation.gui.AllGuiTextures;
 import com.simibubi.create.foundation.gui.AllIcons;
 import com.simibubi.create.foundation.gui.widget.IconButton;
@@ -32,7 +32,7 @@ import java.util.List;
 public class NetworkManagerScreen extends AbstractSimiScreen {
 
     private static final ResourceLocation TEXTURE =
-            ResourceLocation.fromNamespaceAndPath("createimp", "textures/gui/network_manager_categories.png");
+            new ResourceLocation("createimp", "textures/gui/network_manager_categories.png");
     private static final int TEXTURE_W = 256;
     private static final int TEXTURE_H = 256;
 
@@ -101,7 +101,7 @@ public class NetworkManagerScreen extends AbstractSimiScreen {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player != null) {
             ItemStack stack = mc.player.getItemInHand(packet.hand());
-            if (stack.has(ModDataComponents.NETWORK_SELECTED_STATE.get())) {
+            if (ItemData.hasSelectedState(stack)) {
                 PacketDistributor.sendToServer(
                         new com.molox.createimp.network.ClearNetworkSelectionPacket(packet.hand()));
             }
@@ -139,7 +139,7 @@ public class NetworkManagerScreen extends AbstractSimiScreen {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player != null) {
             ItemStack stack = mc.player.getItemInHand(hand);
-            String saved = stack.get(ModDataComponents.NETWORK_MANAGER_SEARCH.get());
+            String saved = ItemData.getSearch(stack);
             if (saved != null) {
                 searchBox.setValue(saved);
             }

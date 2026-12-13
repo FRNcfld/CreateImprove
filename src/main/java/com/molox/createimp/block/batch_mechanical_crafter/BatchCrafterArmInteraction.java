@@ -14,8 +14,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.registries.RegisterEvent;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.registries.RegisterEvent;
 
 /**
  * 让批量动力合成器也能被机械动力的动力臂识别为存放/取出物品的目标，完全
@@ -45,7 +45,7 @@ public class BatchCrafterArmInteraction {
 
     private static void registerType(RegisterEvent event) {
         event.register(CreateRegistries.ARM_INTERACTION_POINT_TYPE, helper ->
-                helper.register(ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "batch_mechanical_crafter"),
+                helper.register(new ResourceLocation(CreateImp.MODID, "batch_mechanical_crafter"),
                         new BatchCrafterType()));
     }
 

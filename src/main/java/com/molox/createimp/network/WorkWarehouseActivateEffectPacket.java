@@ -12,7 +12,7 @@ public record WorkWarehouseActivateEffectPacket(
 ) implements CustomPacketPayload {
 
     public static final Type<WorkWarehouseActivateEffectPacket> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "work_warehouse_activate_effect"));
+            new Type<>(new ResourceLocation(CreateImp.MODID, "work_warehouse_activate_effect"));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, WorkWarehouseActivateEffectPacket> STREAM_CODEC =
             StreamCodec.of(

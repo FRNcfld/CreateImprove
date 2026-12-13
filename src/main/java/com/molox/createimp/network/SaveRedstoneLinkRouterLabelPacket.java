@@ -20,7 +20,7 @@ public record SaveRedstoneLinkRouterLabelPacket(
 ) implements CustomPacketPayload {
 
     public static final Type<SaveRedstoneLinkRouterLabelPacket> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "save_redstone_link_router_label"));
+            new Type<>(new ResourceLocation(CreateImp.MODID, "save_redstone_link_router_label"));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, SaveRedstoneLinkRouterLabelPacket> STREAM_CODEC =
             StreamCodec.composite(

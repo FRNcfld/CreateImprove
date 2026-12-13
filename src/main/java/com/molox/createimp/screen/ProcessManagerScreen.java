@@ -35,7 +35,7 @@ import java.util.UUID;
 public class ProcessManagerScreen extends AbstractSimiScreen {
 
     private static final ResourceLocation TEXTURE =
-            ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "textures/gui/process_manager_guibackg.png");
+            new ResourceLocation(CreateImp.MODID, "textures/gui/process_manager_guibackg.png");
     // 贴图假定为标准的 256x256 尺寸，若实际图片不是这个尺寸，这两个常量要相应修改。
     private static final int TEXTURE_W = 256;
     private static final int TEXTURE_H = 256;
@@ -60,10 +60,10 @@ public class ProcessManagerScreen extends AbstractSimiScreen {
 
     // 进程卡片背景贴图，尺寸固定 202x48，整张图直接绘制不做裁切。
     private static final ResourceLocation PROGRESS_TEXTURE =
-            ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "textures/gui/process_manager_progress_backg.png");
+            new ResourceLocation(CreateImp.MODID, "textures/gui/process_manager_progress_backg.png");
     // 鼠标悬停在卡片上时替换成这张贴图，尺寸和普通背景一致。
     private static final ResourceLocation PROGRESS_TEXTURE_SELECT =
-            ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "textures/gui/process_manager_progress_backg_select.png");
+            new ResourceLocation(CreateImp.MODID, "textures/gui/process_manager_progress_backg_select.png");
     private static final int PROGRESS_BG_W = 202;
     private static final int PROGRESS_BG_H = 48;
 
@@ -142,7 +142,7 @@ public class ProcessManagerScreen extends AbstractSimiScreen {
      *  贴图整张盖在原版按钮底色上面，选中时用 IconButton 自带的绿色底色
      *  （{@code green} 字段）表示"当前正在历史模式"。 */
     private static final ResourceLocation HISTORY_BUTTON_TEXTURE =
-            ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "textures/gui/process_manager_progress_history.png");
+            new ResourceLocation(CreateImp.MODID, "textures/gui/process_manager_progress_history.png");
     private static final ScreenElement HISTORY_ICON = (graphics, x, y) ->
             graphics.blit(HISTORY_BUTTON_TEXTURE, x - 1, y - 1, 0, 0, 18, 18, 18, 18);
     private static final int HISTORY_BUTTON_X_OFFSET = 7;

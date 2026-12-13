@@ -6,7 +6,7 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
-import net.neoforged.neoforge.client.model.data.ModelData;
+import net.minecraftforge.client.model.data.ModelData;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -26,7 +26,7 @@ import java.util.List;
 public final class BatchCrafterCTQuadLibrary {
 
     public static final ResourceLocation LIBRARY_MODEL =
-            ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "block/batch_mechanical_crafter/ct_library");
+            new ResourceLocation(CreateImp.MODID, "block/batch_mechanical_crafter/ct_library");
 
     /**
      * 正面/背面实际可能出现的贴图表格子索引，按升序排列。

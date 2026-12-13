@@ -34,7 +34,7 @@ public record RequestTemplateMaterialsPacket(UUID freqId,
                                              List<BigItemStack> itemsToOrder) implements CustomPacketPayload {
 
     public static final Type<RequestTemplateMaterialsPacket> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "request_template_materials"));
+            new Type<>(new ResourceLocation(CreateImp.MODID, "request_template_materials"));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, RequestTemplateMaterialsPacket> STREAM_CODEC =
             StreamCodec.composite(

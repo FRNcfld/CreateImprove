@@ -7,13 +7,13 @@ import com.molox.createimp.ponder.scenes.ProcessManagerScenes;
 import com.molox.createimp.registry.ModItems;
 import net.createmod.ponder.api.registration.PonderSceneRegistrationHelper;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.neoforge.registries.DeferredHolder;
+import net.minecraftforge.registries.RegistryObject;
 
 public class AllCreateImpPonderScenes {
 
     public static void register(PonderSceneRegistrationHelper<ResourceLocation> helper) {
-        PonderSceneRegistrationHelper<DeferredHolder<?, ?>> HELPER =
-                helper.withKeyFunction(DeferredHolder::getId);
+        PonderSceneRegistrationHelper<RegistryObject<?>> HELPER =
+                helper.withKeyFunction(RegistryObject::getId);
 
         HELPER.forComponents(ModItems.TEMPLATE_PANEL, ModItems.WORK_WAREHOUSE, ModItems.PROCESS_MANAGER)
                 .addStoryBoard("template_panel/build_chain", TemplateChainScenes::buildChain)

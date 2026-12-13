@@ -54,7 +54,7 @@ public record OpenTemplateMaterialsGuiPacket(CompletionState completionState,
     }
 
     public static final Type<OpenTemplateMaterialsGuiPacket> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "open_template_materials_gui"));
+            new Type<>(new ResourceLocation(CreateImp.MODID, "open_template_materials_gui"));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, OpenTemplateMaterialsGuiPacket> STREAM_CODEC =
             StreamCodec.composite(

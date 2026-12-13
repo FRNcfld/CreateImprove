@@ -30,7 +30,7 @@ import java.util.Map;
  * 巨量数字污染真实库存数字（反之亦然），仓管界面库存显示彻底错乱。
  * <p>
  * 修复方式：在流体包裹的 Mixin 之前（本类 {@code priority} 设为低于默认值
- * 1000），先把“是模板令牌”这一种情况原样按原版 {@code isSameItemSameComponents}
+ * 1000），先把“是模板令牌”这一种情况原样按原版 {@code isSameItemSameTags}
  * 全量比对（天然会把我们额外挂的数据组件也算进去，与真实库存条目/其他模板
  * 令牌都能正确区分）处理完并 {@code cancel()}，流体包裹的 Mixin 与原版逻辑
  * 都不会再执行。不是模板令牌的调用完全不受影响，原样交给后续（原版或流体
@@ -61,7 +61,7 @@ public abstract class MixinInventorySummaryTemplateGuard {
         }
         List<BigItemStack> stacks = this.items.computeIfAbsent(stack.getItem(), k -> new ArrayList<>());
         for (BigItemStack existing : stacks) {
-            if (ItemStack.isSameItemSameComponents(existing.stack, stack)) {
+            if (ItemStack.isSameItemSameTags(existing.stack, stack)) {
                 if (existing.count < MAX_COUNT) {
                     existing.count += count;
                 }

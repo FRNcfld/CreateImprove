@@ -37,9 +37,9 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
-import net.neoforged.neoforge.items.IItemHandler;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.minecraftforge.common.capabilities.RegisterCapabilitiesEvent;
+import net.minecraftforge.items.IItemHandler;
 import org.apache.commons.lang3.tuple.Pair;
 import org.jetbrains.annotations.Nullable;
 
@@ -87,13 +87,7 @@ public class BatchMechanicalCrafterBlockEntity extends KineticBlockEntity implem
         this.wasPoweredBefore = true;
     }
 
-    public static void registerCapabilities(RegisterCapabilitiesEvent event,
-                                            BlockEntityType<BatchMechanicalCrafterBlockEntity> type) {
-        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, type,
-                (be, context) -> be.getInvCapability());
-    }
-
-    protected IItemHandler getInvCapability() {
+        protected IItemHandler getInvCapability() {
         if (this.invCap == null)
             this.invCap = this.input.getItemHandler(this.getLevel(), this.getBlockPos());
         return this.invCap;
@@ -107,7 +101,7 @@ public class BatchMechanicalCrafterBlockEntity extends KineticBlockEntity implem
                 BatchConnectedInputHandler::toggleConnection)
                 .connectivity(BatchConnectedInputHandler::shouldConnect)
                 .require(item -> item.builtInRegistryHolder().is(
-                        net.neoforged.neoforge.common.Tags.Items.TOOLS_WRENCH));
+                        net.minecraftforge.common.Tags.Items.TOOLS_WRENCH));
         behaviours.add(this.inserting);
         behaviours.add(this.connectivity);
     }
@@ -635,4 +629,15 @@ public class BatchMechanicalCrafterBlockEntity extends KineticBlockEntity implem
             return result;
         }
     }
+
+    @Override
+    public <T> net.minecraftforge.common.util.LazyOptional<T> getCapability(
+            net.minecraftforge.common.capabilities.Capability<T> capability,
+            @javax.annotation.Nullable net.minecraft.core.Direction side) {
+        if (capability == net.minecraftforge.common.capabilities.ForgeCapabilities.ITEM_HANDLER) {
+            return net.minecraftforge.common.util.LazyOptional.of(this::getInvCapability).cast();
+        }
+        return super.getCapability(capability, side);
+    }
+
 }

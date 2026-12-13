@@ -21,7 +21,7 @@ public record OpenBrassScrapBucketGuiPacket(
 ) implements CustomPacketPayload {
 
     public static final Type<OpenBrassScrapBucketGuiPacket> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "open_brass_scrap_bucket_gui"));
+            new Type<>(new ResourceLocation(CreateImp.MODID, "open_brass_scrap_bucket_gui"));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, OpenBrassScrapBucketGuiPacket> STREAM_CODEC =
             new StreamCodec<>() {

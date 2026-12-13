@@ -1,7 +1,7 @@
 package com.molox.createimp.network;
+import com.molox.createimp.item.ItemData;
 
 import com.molox.createimp.CreateImp;
-import com.molox.createimp.registry.ModDataComponents;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -14,7 +14,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 public record ClearNetworkSelectionPacket(InteractionHand hand) implements CustomPacketPayload {
 
     public static final Type<ClearNetworkSelectionPacket> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "clear_network_selection"));
+            new Type<>(new ResourceLocation(CreateImp.MODID, "clear_network_selection"));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, ClearNetworkSelectionPacket> STREAM_CODEC =
             StreamCodec.of(
@@ -32,7 +32,7 @@ public record ClearNetworkSelectionPacket(InteractionHand hand) implements Custo
         context.enqueueWork(() -> {
             ServerPlayer player = (ServerPlayer) context.player();
             ItemStack stack = player.getItemInHand(packet.hand());
-            stack.remove(ModDataComponents.NETWORK_SELECTED_STATE.get());
+            ItemData.setSelectedState(stack, null);
         });
     }
 }

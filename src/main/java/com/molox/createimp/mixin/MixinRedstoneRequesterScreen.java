@@ -12,7 +12,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import net.minecraftforge.items.ItemStackHandler;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -36,11 +36,11 @@ public abstract class MixinRedstoneRequesterScreen {
 
     @Unique
     private static final ResourceLocation TEMPLATE_REQUEST_SLOT_BG =
-            ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "textures/gui/stock_keeper_template_request_slot_bg.png");
+            new ResourceLocation(CreateImp.MODID, "textures/gui/stock_keeper_template_request_slot_bg.png");
 
     @Unique
     private static final ResourceLocation TEMPLATE_REQUEST_SLOT_BG_2 =
-            ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "textures/gui/stock_keeper_template_request_slot_bg2.png");
+            new ResourceLocation(CreateImp.MODID, "textures/gui/stock_keeper_template_request_slot_bg2.png");
 
     @Unique
     private static boolean createimp$isStyle2() {
@@ -117,7 +117,7 @@ public abstract class MixinRedstoneRequesterScreen {
         Set<TemplateOrderTarget> distinctTemplates = new HashSet<>();
         for (int i = 0; i < ghostInventory.getSlots(); i++) {
             TemplateOrderTarget slotTarget = TemplateOrderTokenHelper.getTarget(ghostInventory.getStackInSlot(i));
-            if (slotTarget != null && ItemStack.isSameItemSameComponents(slotTarget.display(), target.display())) {
+            if (slotTarget != null && ItemStack.isSameItemSameTags(slotTarget.display(), target.display())) {
                 distinctTemplates.add(slotTarget);
             }
         }

@@ -7,7 +7,7 @@ import com.simibubi.create.content.logistics.stockTicker.PackageOrder;
 import com.simibubi.create.content.logistics.stockTicker.PackageOrderWithCrafts;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import net.minecraftforge.items.ItemStackHandler;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -107,7 +107,7 @@ public class BatchPackageRepackageHelper {
             if (s.stack.isEmpty() || s.count <= 0) continue;
             ItemStack key = null;
             for (ItemStack existingKey : stock.keySet()) {
-                if (ItemStack.isSameItemSameComponents(existingKey, s.stack)) {
+                if (ItemStack.isSameItemSameTags(existingKey, s.stack)) {
                     key = existingKey;
                     break;
                 }
@@ -167,7 +167,7 @@ public class BatchPackageRepackageHelper {
 
     private ItemStack findOrInitSharedKey(Map<ItemStack, Integer> sharedStock, InventorySummary summary, ItemStack item) {
         for (ItemStack key : sharedStock.keySet()) {
-            if (ItemStack.isSameItemSameComponents(key, item)) {
+            if (ItemStack.isSameItemSameTags(key, item)) {
                 return key;
             }
         }
@@ -182,7 +182,7 @@ public class BatchPackageRepackageHelper {
             if (material.stack.isEmpty() || material.count <= 0) continue;
             ItemStack key = null;
             for (ItemStack existingKey : merged.keySet()) {
-                if (ItemStack.isSameItemSameComponents(existingKey, material.stack)) {
+                if (ItemStack.isSameItemSameTags(existingKey, material.stack)) {
                     key = existingKey;
                     break;
                 }

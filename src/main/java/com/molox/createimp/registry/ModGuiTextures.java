@@ -24,7 +24,7 @@ public enum ModGuiTextures {
 
     ModGuiTextures(String textureFile, int startX, int startY, int width, int height,
                    int textureWidth, int textureHeight) {
-        this.location = ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "textures/gui/" + textureFile + ".png");
+        this.location = new ResourceLocation(CreateImp.MODID, "textures/gui/" + textureFile + ".png");
         this.width = width;
         this.height = height;
         this.startX = startX;

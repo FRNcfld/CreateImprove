@@ -1,7 +1,7 @@
 package com.molox.createimp.network;
+import com.molox.createimp.item.ItemData;
 
 import com.molox.createimp.CreateImp;
-import com.molox.createimp.registry.ModDataComponents;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -18,7 +18,7 @@ public record SaveNetworkManagerSearchPacket(
 ) implements CustomPacketPayload {
 
     public static final Type<SaveNetworkManagerSearchPacket> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "save_network_manager_search"));
+            new Type<>(new ResourceLocation(CreateImp.MODID, "save_network_manager_search"));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, SaveNetworkManagerSearchPacket> STREAM_CODEC =
             StreamCodec.of(
@@ -42,9 +42,9 @@ public record SaveNetworkManagerSearchPacket(
             ServerPlayer player = (ServerPlayer) context.player();
             ItemStack stack = player.getItemInHand(packet.hand());
             if (packet.searchText().isEmpty()) {
-                stack.remove(ModDataComponents.NETWORK_MANAGER_SEARCH.get());
+                ItemData.setSearch(stack, null);
             } else {
-                stack.set(ModDataComponents.NETWORK_MANAGER_SEARCH.get(), packet.searchText());
+                ItemData.setSearch(stack, packet.searchText());
             }
         });
     }

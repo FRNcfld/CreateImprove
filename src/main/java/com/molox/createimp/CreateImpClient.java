@@ -35,42 +35,44 @@ import net.createmod.catnip.platform.CatnipServices;
 import net.createmod.ponder.foundation.PonderIndex;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.client.resources.model.ModelResourceLocation;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.EventPriority;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.fml.ModContainer;
-import net.neoforged.fml.common.Mod;
-import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
-import net.neoforged.neoforge.client.event.ModelEvent;
-import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
-import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.eventbus.api.EventPriority;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.ModLoadingContext;
+import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.client.ConfigScreenHandler;
+import net.minecraftforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.client.event.ModelEvent;
+import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
+import net.minecraftforge.client.event.RegisterMenuScreensEvent;
+import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 
 @Mod(value = CreateImp.MODID, dist = Dist.CLIENT)
 public class CreateImpClient {
 
-    public CreateImpClient(IEventBus modEventBus, ModContainer container) {
-        container.registerExtensionPoint(IConfigScreenFactory.class,
-                (IConfigScreenFactory) (modContainer, screen) ->
-                        AutoConfig.getConfigScreen(CreateImpConfig.class, screen).get());
+    public CreateImpClient() {
+        IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
+        ModLoadingContext.get().registerExtensionPoint(ConfigScreenHandler.ConfigScreenFactory.class,
+                () -> new ConfigScreenHandler.ConfigScreenFactory((minecraft, screen) ->
+                        AutoConfig.getConfigScreen(CreateImpConfig.class, screen).get()));
 
         modEventBus.addListener(CreateImpClient::onClientSetup);
         modEventBus.addListener(CreateImpClient::onRegisterRenderers);
         modEventBus.addListener(CreateImpClient::onRegisterMenuScreens);
-        modEventBus.addListener(CreateImpClient::onRegisterGuiLayers);
+        modEventBus.addListener(CreateImpClient::onRegisterGuiOverlays);
         modEventBus.addListener(CreateImpClient::onRegisterAdditionalModels);
         modEventBus.addListener(CreateImpClient::onModifyBakingResult);
         modEventBus.addListener(CreateImpClient::onRegisterGeometryLoaders);
 
-        NeoForge.EVENT_BUS.addListener(CreateImpClient::onClientTick);
-        NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, CreateImpClient::onRightClickBlock);
-        NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, CreateImpClient::onRightClickBlockTemplatePanel);
-        NeoForge.EVENT_BUS.addListener(TemplateOrderTooltipHandler::onItemTooltip);
+        MinecraftForge.EVENT_BUS.addListener(CreateImpClient::onClientTick);
+        MinecraftForge.EVENT_BUS.addListener(EventPriority.HIGH, CreateImpClient::onRightClickBlock);
+        MinecraftForge.EVENT_BUS.addListener(EventPriority.HIGH, CreateImpClient::onRightClickBlockTemplatePanel);
+        MinecraftForge.EVENT_BUS.addListener(TemplateOrderTooltipHandler::onItemTooltip);
     }
 
     private static void onClientSetup(FMLClientSetupEvent event) {
@@ -108,7 +110,7 @@ public class CreateImpClient {
         );
 
         CatnipServices.PLATFORM.executeOnClientOnly(() -> () -> {
-            ResourceLocation templatePanelId = ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "template_panel");
+            ResourceLocation templatePanelId = new ResourceLocation(CreateImp.MODID, "template_panel");
             com.simibubi.create.CreateClient.MODEL_SWAPPER.getCustomBlockModels()
                     .register(templatePanelId, TemplatePanelModel::new);
         });
@@ -178,15 +180,18 @@ public class CreateImpClient {
         );
     }
 
-    private static void onRegisterGuiLayers(RegisterGuiLayersEvent event) {
-        event.registerAbove(VanillaGuiLayers.HOTBAR,
-                ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "network_manager_hud"),
-                (guiGraphics, deltaTracker) ->
-                        NetworkManagerClientHandler.renderHud(guiGraphics, deltaTracker.getGameTimeDeltaPartialTick(false))
+    private static void onRegisterGuiOverlays(RegisterGuiOverlaysEvent event) {
+        event.registerAbove(VanillaGuiOverlay.HOTBAR.id(),
+                new ResourceLocation(CreateImp.MODID, "network_manager_hud"),
+                (gui, guiGraphics, partialTick, screenWidth, screenHeight) ->
+                        NetworkManagerClientHandler.renderHud(guiGraphics, partialTick)
         );
     }
 
-    private static void onClientTick(ClientTickEvent.Pre event) {
+    private static void onClientTick(TickEvent.ClientTickEvent event) {
+        if (event.phase != TickEvent.Phase.START) {
+            return;
+        }
         NetworkManagerClientHandler.tick();
         TemplatePanelConnectionHandler.clientTick();
         WorkWarehouseAvailabilityPollHandler.tick();

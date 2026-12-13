@@ -34,7 +34,7 @@ public record TemplatePanelConfigurationPacket(
 ) implements CustomPacketPayload {
 
     public static final CustomPacketPayload.Type<TemplatePanelConfigurationPacket> TYPE =
-            new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "configure_template_panel"));
+            new CustomPacketPayload.Type<>(new ResourceLocation(CreateImp.MODID, "configure_template_panel"));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, TemplatePanelConfigurationPacket> STREAM_CODEC = CatnipLargerStreamCodecs.composite(
             TemplatePanelPosition.STREAM_CODEC, TemplatePanelConfigurationPacket::position,

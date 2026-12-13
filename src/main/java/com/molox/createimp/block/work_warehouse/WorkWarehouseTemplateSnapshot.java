@@ -73,7 +73,7 @@ public final class WorkWarehouseTemplateSnapshot {
         }
 
         public static final Codec<IngredientEntry> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-                ItemStack.CODEC.fieldOf("item").forGetter(IngredientEntry::item),
+                com.molox.createimp.util.StackCodec.CODEC.fieldOf("item").forGetter(IngredientEntry::item),
                 Codec.INT.fieldOf("amount").forGetter(IngredientEntry::amount),
                 Codec.INT.fieldOf("source_index").forGetter(IngredientEntry::sourceIndex)
         ).apply(instance, IngredientEntry::new));
@@ -126,7 +126,7 @@ public final class WorkWarehouseTemplateSnapshot {
 
         public static final Codec<DemandEntry> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 UUIDUtil.CODEC.fieldOf("network").forGetter(DemandEntry::network),
-                ItemStack.CODEC.fieldOf("item").forGetter(DemandEntry::item),
+                com.molox.createimp.util.StackCodec.CODEC.fieldOf("item").forGetter(DemandEntry::item),
                 Codec.INT.fieldOf("amount").forGetter(DemandEntry::amount),
                 Codec.INT.fieldOf("owner_node").forGetter(DemandEntry::ownerNode),
                 Codec.INT.optionalFieldOf("source_producer_index", NO_PRODUCER).forGetter(DemandEntry::sourceProducerIndex)
@@ -146,7 +146,7 @@ public final class WorkWarehouseTemplateSnapshot {
 
         public static final Codec<InTransitEntry> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 UUIDUtil.CODEC.fieldOf("network").forGetter(InTransitEntry::network),
-                ItemStack.CODEC.fieldOf("item").forGetter(InTransitEntry::item),
+                com.molox.createimp.util.StackCodec.CODEC.fieldOf("item").forGetter(InTransitEntry::item),
                 Codec.INT.fieldOf("amount").forGetter(InTransitEntry::amount),
                 Codec.INT.fieldOf("owner_node").forGetter(InTransitEntry::ownerNode)
         ).apply(instance, InTransitEntry::new));
@@ -197,12 +197,12 @@ public final class WorkWarehouseTemplateSnapshot {
 
         public static final Codec<PanelSnapshot> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 UUIDUtil.CODEC.fieldOf("network").forGetter(PanelSnapshot::network),
-                ItemStack.CODEC.fieldOf("filter").forGetter(PanelSnapshot::filterItem),
+                com.molox.createimp.util.StackCodec.CODEC.fieldOf("filter").forGetter(PanelSnapshot::filterItem),
                 Codec.BOOL.fieldOf("template_panel").forGetter(PanelSnapshot::templatePanel),
                 Codec.INT.fieldOf("recipe_output").forGetter(PanelSnapshot::recipeOutput),
                 IngredientEntry.CODEC.listOf().fieldOf("ingredients").forGetter(PanelSnapshot::ingredients),
                 Codec.BOOL.fieldOf("demand_mode").forGetter(PanelSnapshot::demandMode),
-                // 【问题修复】此前用 ItemStack.CODEC.listOf()，而原版 ItemStack.CODEC
+                // 【问题修复】此前用 com.molox.createimp.util.StackCodec.CODEC.listOf()，而原版 com.molox.createimp.util.StackCodec.CODEC
                 // 的 id 字段校验明确拒绝编码 minecraft:air（用于表示"这一格是空的"
                 // 占位物），只要九宫格里有一个空格，整份 PanelSnapshot 列表就会
                 // 编码失败、CatnipCodecUtils.encode 静默返回空，导致 TemplateSnapshot
@@ -328,15 +328,15 @@ public final class WorkWarehouseTemplateSnapshot {
                 }
                 ItemStack essentials = new ItemStack(item.getItem());
                 net.minecraft.network.chat.Component customName =
-                        item.get(net.minecraft.core.component.DataComponents.CUSTOM_NAME);
+                        item.getHoverName();
                 if (customName != null) {
-                    essentials.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, customName);
+                    essentials.setHoverName(customName);
                 }
                 return essentials;
             }
 
             public static final Codec<ItemCount> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-                    ItemStack.CODEC.fieldOf("item").forGetter(ItemCount::item),
+                    com.molox.createimp.util.StackCodec.CODEC.fieldOf("item").forGetter(ItemCount::item),
                     Codec.INT.fieldOf("count").forGetter(ItemCount::count)
             ).apply(instance, ItemCount::new));
         }

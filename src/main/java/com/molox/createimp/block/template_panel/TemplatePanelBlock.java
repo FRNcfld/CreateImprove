@@ -55,9 +55,9 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.EntityCollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.bus.api.Event;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.level.BlockEvent;
+import net.minecraftforge.eventbus.api.Event;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.level.BlockEvent;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
@@ -140,7 +140,7 @@ public class TemplatePanelBlock extends FaceAttachedHorizontalDirectionalBlock
                 return InteractionResult.SUCCESS;
             }
             BlockEvent.BreakEvent event = new BlockEvent.BreakEvent(world, pos, world.getBlockState(pos), player);
-            NeoForge.EVENT_BUS.post((Event) event);
+            MinecraftForge.EVENT_BUS.post((Event) event);
             if (event.isCanceled()) {
                 return InteractionResult.SUCCESS;
             }

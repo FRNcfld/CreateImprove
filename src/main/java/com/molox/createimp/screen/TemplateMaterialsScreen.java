@@ -38,9 +38,9 @@ import java.util.UUID;
 public class TemplateMaterialsScreen extends AbstractSimiScreen {
 
     private static final ResourceLocation TEXTURE =
-            ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "textures/gui/template_materials_screen.png");
+            new ResourceLocation(CreateImp.MODID, "textures/gui/template_materials_screen.png");
     private static final ResourceLocation CANCEL_TEXTURE =
-            ResourceLocation.fromNamespaceAndPath(CreateImp.MODID, "textures/gui/cancel.png");
+            new ResourceLocation(CreateImp.MODID, "textures/gui/cancel.png");
     private static final int TEXTURE_W = 256;
     private static final int TEXTURE_H = 256;
 
@@ -305,7 +305,7 @@ public class TemplateMaterialsScreen extends AbstractSimiScreen {
     /**
      * 这一路轮询同时做两件事：
      * 1. 链有效性检查：查询本次请求里每一个模板令牌本身在当前网络库存
-     *    汇总里是否还查得到（{@code getCountOf} 按 isSameItemSameComponents
+     *    汇总里是否还查得到（{@code getCountOf} 按 isSameItemSameTags
      *    精确匹配，不会和网络里的同名普通物品混淆）。查不到说明这个模板
      *    链在服务端已经失效，直接在客户端本地清空请求栏并退回原界面。
      * 2. 库存变化检测：只有确认跟踪物品的库存数量真的发生变化时，才重新

@@ -17,8 +17,8 @@ public record TemplateOrderTarget(UUID network, TemplatePanelPosition position, 
     public static final Codec<TemplateOrderTarget> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             UUIDUtil.CODEC.fieldOf("network").forGetter(TemplateOrderTarget::network),
             TemplatePanelPosition.CODEC.fieldOf("position").forGetter(TemplateOrderTarget::position),
-            ItemStack.CODEC.fieldOf("display").forGetter(TemplateOrderTarget::display),
-            ItemStack.CODEC.listOf().fieldOf("ingredients").forGetter(TemplateOrderTarget::ingredients)
+            com.molox.createimp.util.StackCodec.CODEC.fieldOf("display").forGetter(TemplateOrderTarget::display),
+            com.molox.createimp.util.StackCodec.CODEC.listOf().fieldOf("ingredients").forGetter(TemplateOrderTarget::ingredients)
     ).apply(instance, TemplateOrderTarget::new));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, TemplateOrderTarget> STREAM_CODEC = StreamCodec.composite(
@@ -40,14 +40,14 @@ public record TemplateOrderTarget(UUID network, TemplatePanelPosition position, 
         if (!this.network.equals(other.network) || !this.position.equals(other.position)) {
             return false;
         }
-        if (!ItemStack.isSameItemSameComponents(this.display, other.display)) {
+        if (!ItemStack.isSameItemSameTags(this.display, other.display)) {
             return false;
         }
         if (this.ingredients.size() != other.ingredients.size()) {
             return false;
         }
         for (int i = 0; i < this.ingredients.size(); i++) {
-            if (!ItemStack.isSameItemSameComponents(this.ingredients.get(i), other.ingredients.get(i))) {
+            if (!ItemStack.isSameItemSameTags(this.ingredients.get(i), other.ingredients.get(i))) {
                 return false;
             }
         }
