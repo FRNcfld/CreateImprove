@@ -33,6 +33,7 @@ import me.shedaniel.autoconfig.AutoConfig;
 import net.createmod.catnip.lang.FontHelper;
 import net.createmod.catnip.platform.CatnipServices;
 import net.createmod.ponder.foundation.PonderIndex;
+import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.eventbus.api.EventPriority;
@@ -73,6 +74,11 @@ public class CreateImpClient {
 
     private static void onClientSetup(FMLClientSetupEvent event) {
         com.molox.createimp.block.template_panel.TemplatePanelModel.init();
+        // 1.20.1 Flywheel 的 PartialModel 只有在 RegisterAdditional 触发前已经实例化、
+        // 且其模型被注册为 additional model 时才会在 BakingCompleted 阶段被烘焙进
+        // get() 结果；这里提前触发类加载并创建 TEMPLATE_PANEL 这个 PartialModel，
+        // 否则模板面板盘面（包括思索界面里的仪表）会完全不显示。
+        TemplatePanelModel.TEMPLATE_PANEL.modelLocation();
 
         PonderIndex.addPlugin(new CreateImpPonderPlugin());
 
@@ -130,10 +136,18 @@ public class CreateImpClient {
 
     private static void onRegisterAdditionalModels(ModelEvent.RegisterAdditional event) {
         event.register(BatchCrafterCTQuadLibrary.LIBRARY_MODEL);
+        // 模板面板的盘面模型（block/template_panel/panel.json）没有被任何 blockstate
+        // 直接引用，必须作为额外模型注册，否则 Flywheel PartialModel 取不到烘焙结果。
+        event.register(TemplatePanelModel.TEMPLATE_PANEL.modelLocation());
     }
 
     private static void onModifyBakingResult(ModelEvent.ModifyBakingResult event) {
-        var libraryModel = event.getModels().get(BatchCrafterCTQuadLibrary.LIBRARY_MODEL);
+        var models = event.getModels();
+        var libraryModel = models.get(BatchCrafterCTQuadLibrary.LIBRARY_MODEL);
+        if (libraryModel == null) {
+            // 1.20.1 的独立模型键既可能是普通 ResourceLocation，也可能是带 standalone 变体的 ModelResourceLocation
+            libraryModel = models.get(new ModelResourceLocation(BatchCrafterCTQuadLibrary.LIBRARY_MODEL, "standalone"));
+        }
         if (libraryModel == null) {
             CreateImp.LOGGER.error("未能找到批量动力合成器连接纹理辅助模型(ct_library.json)，连接纹理替换将被跳过");
             return;
@@ -179,7 +193,7 @@ public class CreateImpClient {
 
     private static void onRegisterGuiOverlays(RegisterGuiOverlaysEvent event) {
         event.registerAbove(VanillaGuiOverlay.HOTBAR.id(),
-                CreateImp.MODID + ":network_manager_hud",
+                "network_manager_hud",
                 (gui, guiGraphics, partialTick, screenWidth, screenHeight) ->
                         NetworkManagerClientHandler.renderHud(guiGraphics, partialTick)
         );

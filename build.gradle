@@ -130,7 +130,9 @@ dependencies {
     // https://wiki.createmod.net/developers/depend-on-create/forge-1.20.1
     implementation(fg.deobf("com.simibubi.create:create-${minecraft_version}:${create_version}") { transitive = false })
     implementation(fg.deobf("net.createmod.ponder:Ponder-Forge-${minecraft_version}:${ponder_version}"))
-    implementation(fg.deobf("net.createmod.catnip:Catnip-Forge-${minecraft_version}:${catnip_version}"))
+    // Ponder 1.0.91 的 jar 已经内嵌了完整的 net.createmod.catnip 包，不能再单独引入
+    // Catnip 模块，否则 Ponder 与 Catnip 两个模块都导出同名包，ModLauncher 构建
+    // 模块层时会直接抛出 ResolutionException。
     compileOnly(fg.deobf("dev.engine-room.flywheel:flywheel-forge-api-${minecraft_version}:${flywheel_version}"))
     runtimeOnly(fg.deobf("dev.engine-room.flywheel:flywheel-forge-${minecraft_version}:${flywheel_version}"))
     // Registrate is supplied by Create's JarJar at runtime. Resolve it from a
@@ -145,19 +147,24 @@ dependencies {
     compileOnly fg.deobf("mezz.jei:jei-${minecraft_version}-common-api:${jei_version}")
     compileOnly fg.deobf("mezz.jei:jei-${minecraft_version}-forge-api:${jei_version}")
     runtimeOnly fg.deobf("mezz.jei:jei-${minecraft_version}-forge:${jei_version}")
+    // JEI 15.75 的 mods.toml 强制依赖 mezz_config，但 fg.deobf 不会自动带入传递依赖，
+    // 需要显式声明，否则开发环境启动会因缺少 mezz_config 直接失败。
+    runtimeOnly fg.deobf("net.mezzdev.config:mezz_config-${minecraft_version}-forge:0.7.1")
 
     // Jade compat (optional, runtime only).
     compileOnly fg.deobf("maven.modrinth:jade:${jade_version}")
 
     // Create: FluidLogistics (1.20.1 Forge). Reserved for future compatibility;
-    // no integration code currently depends on it.
+    // no integration code currently depends on it, so it is only kept on the
+    // compile classpath. Loading it in the dev runtime is unnecessary and the
+    // mod list has been removed from runtimeOnly to avoid JPMS package conflicts.
     compileOnly fg.deobf("maven.modrinth:createfluidlogistic:${fluidlogistics_version}")
-    runtimeOnly fg.deobf("maven.modrinth:createfluidlogistic:${fluidlogistics_version}")
 
     // Create: Cyber Goggles (1.20.1 Forge). Reserved for future integration;
-    // no integration code currently depends on it.
+    // no integration code currently depends on it. It must NOT be on the dev
+    // runtime classpath: its module requires both ponder and catnip, which both
+    // export net.createmod.catnip.gui and break the ModLauncher module layer.
     compileOnly fg.deobf("maven.modrinth:create-cyber-goggles:${cyber_goggles_version}")
-    runtimeOnly fg.deobf("maven.modrinth:create-cyber-goggles:${cyber_goggles_version}")
 }
 
 // This block of code expands all declared replace properties in the specified resource targets.

@@ -31,14 +31,14 @@ side="BOTH"
 modId="create"
 mandatory=true
 versionRange="[6.0.8,6.1.0)"
-ordering="NONE"
+ordering="AFTER"
 side="BOTH"
 
 [[dependencies.${mod_id}]]
 modId="cloth_config"
 mandatory=true
 versionRange="[11,)"
-ordering="NONE"
+ordering="AFTER"
 side="BOTH"
 
 [[dependencies.${mod_id}]]

@@ -176,8 +176,10 @@ public class BatchCrafterCTBakedModel extends BakedModelWrapper<BakedModel> {
             float localU = (u - originalU0) / (originalU1 - originalU0);
             float localV = (vv - originalV0) / (originalV1 - originalV0);
 
-            float targetU = target.getU((localU + tileX) / sheetSize);
-            float targetV = target.getV((localV + tileY) / sheetSize);
+            // 1.20.1 的 TextureAtlasSprite#getU/getV 参数是 0..16 的像素坐标（1.21 改为 0..1 归一化坐标），
+            // 不乘以 16 会把所有顶点都采样到贴图左上角附近，表现为一整面纯色。
+            float targetU = target.getU((localU + tileX) * 16.0f / sheetSize);
+            float targetV = target.getV((localV + tileY) * 16.0f / sheetSize);
 
             BakedQuadHelper.setU(vertexData, v, targetU);
             BakedQuadHelper.setV(vertexData, v, targetV);

@@ -622,7 +622,7 @@ public class TemplatePanelBehaviour extends FilteringBehaviour implements MenuPr
         panelTag.putUUID("Freq", this.network);
         panelTag.putBoolean("DemandMode", this.demandMode);
         panelTag.putInt("LevelInStorage", this.lastReportedLevelInStorage);
-        panelTag.put("Craft", net.createmod.catnip.utility.NBTHelper.writeItemList(this.activeCraftingArrangement));
+        panelTag.put("Craft", net.createmod.catnip.nbt.NBTHelper.writeItemList(this.activeCraftingArrangement));
         nbt.put(CreateLang.asId(this.slot.name()), panelTag);
     }
 
@@ -646,7 +646,7 @@ public class TemplatePanelBehaviour extends FilteringBehaviour implements MenuPr
         this.targetedBy.clear();
         CodecUtils.decode(com.mojang.serialization.Codec.list(TemplatePanelConnection.CODEC), registries, (Tag) panelTag.get("TargetedBy")).orElse(List.of())
                 .forEach(c -> this.targetedBy.put(c.from, c));
-        this.activeCraftingArrangement = net.createmod.catnip.utility.NBTHelper.readItemList((ListTag) panelTag.getList("Craft", 10));
+        this.activeCraftingArrangement = net.createmod.catnip.nbt.NBTHelper.readItemList((ListTag) panelTag.getList("Craft", 10));
         this.recipeAddress = panelTag.getString("RecipeAddress");
         this.recipeOutput = panelTag.getInt("RecipeOutput");
     }

@@ -46,7 +46,7 @@ public abstract class MixinGhostItemMenuControllerText {
         if (createimp$locked(slotId - 36)) cir.setReturnValue(ItemStack.EMPTY);
     }
 
-    @Redirect(method = "quickMoveStack", at = @At(value = "INVOKE",
+@Redirect(method = "quickMoveStack", at = @At(value = "INVOKE",
             target = "Lnet/minecraftforge/items/ItemStackHandler;getStackInSlot(I)Lnet/minecraft/world/item/ItemStack;"))
     private ItemStack createimp$skipLockedGhostOnShift(ItemStackHandler inventory, int ghostSlot) {
         return createimp$locked(ghostSlot) ? new ItemStack(Items.BARRIER) : inventory.getStackInSlot(ghostSlot);
