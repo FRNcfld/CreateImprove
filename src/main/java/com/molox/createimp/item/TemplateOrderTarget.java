@@ -1,12 +1,14 @@
 package com.molox.createimp.item;
 
+import com.molox.createimp.network.StreamCodecs;
+
 import com.molox.createimp.block.template_panel.TemplatePanelPosition;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.UUIDUtil;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import com.molox.createimp.network.RegistryFriendlyByteBuf;
+import com.molox.createimp.network.ByteBufCodecs;
+import com.molox.createimp.network.StreamCodec;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
@@ -22,10 +24,10 @@ public record TemplateOrderTarget(UUID network, TemplatePanelPosition position, 
     ).apply(instance, TemplateOrderTarget::new));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, TemplateOrderTarget> STREAM_CODEC = StreamCodec.composite(
-            UUIDUtil.STREAM_CODEC, TemplateOrderTarget::network,
+            StreamCodecs.UUID, TemplateOrderTarget::network,
             TemplatePanelPosition.STREAM_CODEC, TemplateOrderTarget::position,
-            ItemStack.STREAM_CODEC, TemplateOrderTarget::display,
-            ItemStack.STREAM_CODEC.apply(ByteBufCodecs.list()), TemplateOrderTarget::ingredients,
+            StreamCodecs.ITEM_STACK, TemplateOrderTarget::display,
+            StreamCodecs.ITEM_STACK.apply(ByteBufCodecs.list()), TemplateOrderTarget::ingredients,
             TemplateOrderTarget::new
     );
 

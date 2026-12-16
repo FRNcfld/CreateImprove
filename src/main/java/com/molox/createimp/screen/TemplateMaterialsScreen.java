@@ -23,7 +23,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.network.PacketDistributor;
+import com.molox.createimp.network.NetworkDistributor;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -275,7 +275,7 @@ public class TemplateMaterialsScreen extends AbstractSimiScreen {
             return;
         }
         workWarehousePollCooldown = WORK_WAREHOUSE_POLL_TICKS;
-        PacketDistributor.sendToServer(new RequestWorkWarehouseAvailabilityPacket(freqId));
+        NetworkDistributor.sendToServer(new RequestWorkWarehouseAvailabilityPacket(freqId));
     }
 
     /**
@@ -338,7 +338,7 @@ public class TemplateMaterialsScreen extends AbstractSimiScreen {
                 samples.add(entry.stack);
             }
         }
-        PacketDistributor.sendToServer(new RequestTemplateStockSamplePacket(freqId, samples));
+        NetworkDistributor.sendToServer(new RequestTemplateStockSamplePacket(freqId, samples));
     }
 
     /**
@@ -368,7 +368,7 @@ public class TemplateMaterialsScreen extends AbstractSimiScreen {
         }
         if (changed) {
             CreateImp.LOGGER.info("[模板材料] 检测到跟踪物品库存变化，向服务端重新请求材料计算：网络={}", freqId);
-            PacketDistributor.sendToServer(new RequestTemplateMaterialsPacket(freqId, originalItemsToOrder));
+            NetworkDistributor.sendToServer(new RequestTemplateMaterialsPacket(freqId, originalItemsToOrder));
         }
     }
 
@@ -455,7 +455,7 @@ public class TemplateMaterialsScreen extends AbstractSimiScreen {
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollY) {
         List<Row> rows = buildRows();
         int max = getMaxScroll(rows);
         if (max > 0) {
@@ -463,7 +463,7 @@ public class TemplateMaterialsScreen extends AbstractSimiScreen {
             newTarget = Mth.clamp(newTarget, 0, max);
             scroll.chase(newTarget, 0.4, LerpedFloat.Chaser.EXP);
         }
-        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+        return super.mouseScrolled(mouseX, mouseY, scrollY);
     }
 
     @Override

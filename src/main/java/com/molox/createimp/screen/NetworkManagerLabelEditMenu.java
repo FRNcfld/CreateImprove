@@ -1,11 +1,13 @@
 package com.molox.createimp.screen;
 
+import com.molox.createimp.network.StreamCodecs;
+
 import com.molox.createimp.item.NetworkLabel;
 import com.molox.createimp.registry.ModMenuTypes;
 import com.simibubi.create.foundation.gui.menu.GhostItemMenu;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.FriendlyByteBuf;
+import com.molox.createimp.network.ByteBufCodecs;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Inventory;
@@ -13,6 +15,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.items.ItemStackHandler;
 import net.minecraftforge.items.SlotItemHandler;
 
@@ -37,12 +41,12 @@ public class NetworkManagerLabelEditMenu extends GhostItemMenu<ItemStack> {
     public final ItemStack editingIcon;
     public final String editingName;
 
-    public NetworkManagerLabelEditMenu(int id, Inventory inv, RegistryFriendlyByteBuf buf) {
+    public NetworkManagerLabelEditMenu(int id, Inventory inv, FriendlyByteBuf buf) {
         this(ModMenuTypes.NETWORK_MANAGER_LABEL_EDIT.get(), id, inv,
                 buf.readBoolean() ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND,
                 NetworkLabel.STREAM_CODEC.apply(ByteBufCodecs.list()).decode(buf),
                 buf.readInt(),
-                ItemStack.STREAM_CODEC.decode(buf),
+                StreamCodecs.ITEM_STACK.decode(buf),
                 ByteBufCodecs.STRING_UTF8.decode(buf));
     }
 
@@ -58,7 +62,8 @@ public class NetworkManagerLabelEditMenu extends GhostItemMenu<ItemStack> {
     }
 
     @Override
-    protected ItemStack createOnClient(RegistryFriendlyByteBuf buf) {
+    @OnlyIn(Dist.CLIENT)
+    protected ItemStack createOnClient(FriendlyByteBuf buf) {
         return ItemStack.EMPTY;
     }
 

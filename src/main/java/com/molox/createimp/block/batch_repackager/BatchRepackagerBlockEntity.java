@@ -1,7 +1,6 @@
 package com.molox.createimp.block.batch_repackager;
 
 import com.molox.createimp.registry.ModBlockEntityTypes;
-import com.simibubi.create.AllDataComponents;
 import com.simibubi.create.compat.computercraft.events.ComputerEvent;
 import com.simibubi.create.compat.computercraft.events.PackageEvent;
 import com.simibubi.create.compat.computercraft.events.RepackageEvent;
@@ -99,7 +98,7 @@ public class BatchRepackagerBlockEntity extends PackagerBlockEntity {
     }
 
     protected boolean isFragmented(ItemStack box) {
-        return box.has(AllDataComponents.PACKAGE_ORDER_DATA);
+        return PackageItem.hasFragmentData(box);
     }
 
     protected int addPackageFragment(ItemStack box) {
@@ -124,17 +123,15 @@ public class BatchRepackagerBlockEntity extends PackagerBlockEntity {
             while (packageCounter < 1000) {
                 ItemStack matched = null;
                 for (ItemStack box : this.collectedFragments.get(orderId)) {
-                    PackageItem.PackageOrderData data = box.get(AllDataComponents.PACKAGE_ORDER_DATA);
-                    if (linkCounter != data.linkIndex() || packageCounter != data.fragmentIndex()) continue;
+                    if (linkCounter != PackageItem.getLinkIndex(box) || packageCounter != PackageItem.getIndex(box)) continue;
                     matched = box;
                     break;
                 }
                 if (matched == null) {
                     return false;
                 }
-                PackageItem.PackageOrderData matchedData = matched.get(AllDataComponents.PACKAGE_ORDER_DATA);
-                finalLinkReached = matchedData.isFinalLink();
-                if (matchedData.isFinal()) {
+                finalLinkReached = PackageItem.isFinalLink(matched);
+                if (PackageItem.isFinal(matched)) {
                     break;
                 }
                 packageCounter++;
@@ -170,11 +167,9 @@ public class BatchRepackagerBlockEntity extends PackagerBlockEntity {
         InventorySummary summary = new InventorySummary();
         for (ItemStack box : this.collectedFragments.get(completedOrderId)) {
             address = PackageItem.getAddress(box);
-            if (box.has(AllDataComponents.PACKAGE_ORDER_DATA)) {
-                PackageOrderWithCrafts context = box.get(AllDataComponents.PACKAGE_ORDER_DATA).orderContext();
-                if (context != null && !context.isEmpty()) {
-                    orderContext = context;
-                }
+            PackageOrderWithCrafts context = PackageItem.getOrderContext(box);
+            if (context != null && !context.isEmpty()) {
+                orderContext = context;
             }
             ItemStackHandler contents = PackageItem.getContents(box);
             for (int slot = 0; slot < contents.getSlots(); ++slot) {

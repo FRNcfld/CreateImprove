@@ -6,14 +6,9 @@ import com.simibubi.create.Create;
 import com.simibubi.create.content.logistics.packager.InventorySummary;
 import com.simibubi.create.content.logistics.packagerLink.LogisticsManager;
 import net.minecraft.core.UUIDUtil;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -40,8 +35,8 @@ public record RequestTemplateStockSamplePacket(UUID freqId, List<ItemStack> samp
 
     public static final StreamCodec<RegistryFriendlyByteBuf, RequestTemplateStockSamplePacket> STREAM_CODEC =
             StreamCodec.composite(
-                    UUIDUtil.STREAM_CODEC, RequestTemplateStockSamplePacket::freqId,
-                    ItemStack.STREAM_CODEC.apply(ByteBufCodecs.list()), RequestTemplateStockSamplePacket::samples,
+                    StreamCodecs.UUID, RequestTemplateStockSamplePacket::freqId,
+                    StreamCodecs.ITEM_STACK.apply(ByteBufCodecs.list()), RequestTemplateStockSamplePacket::samples,
                     RequestTemplateStockSamplePacket::new
             );
 

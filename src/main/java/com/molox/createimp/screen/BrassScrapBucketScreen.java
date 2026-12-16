@@ -17,7 +17,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.neoforged.neoforge.network.PacketDistributor;
+import com.molox.createimp.network.NetworkDistributor;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -233,7 +233,7 @@ public class BrassScrapBucketScreen extends AbstractSimiContainerScreen<BrassScr
     }
 
     private void saveAndClose() {
-        PacketDistributor.sendToServer(
+        NetworkDistributor.sendToServer(
                 new SaveBrassScrapBucketConfigPacket(pos, currentKeepAmount, currentKeepInStacks));
         onClose();
     }

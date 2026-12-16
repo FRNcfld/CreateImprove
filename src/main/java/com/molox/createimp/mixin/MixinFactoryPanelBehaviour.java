@@ -25,7 +25,6 @@ import com.simibubi.create.foundation.advancement.AllAdvancements;
 import com.simibubi.create.foundation.blockEntity.behaviour.filtering.FilteringBehaviour;
 import com.simibubi.create.foundation.utility.CreateLang;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenCustomHashMap;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
@@ -300,8 +299,7 @@ public abstract class MixinFactoryPanelBehaviour implements IFactoryPanelBehavio
     }
 
     @Inject(method = "write", at = @At("TAIL"))
-    private void createimp$write(CompoundTag nbt, HolderLookup.Provider registries,
-                                 boolean clientPacket, CallbackInfo ci) {
+    private void createimp$write(CompoundTag nbt, boolean clientPacket, CallbackInfo ci) {
         if (!isActive()) return;
         if (targetedBy.isEmpty() || !CreateImp.getConfig().functionConfig.featureToggles.factoryDemandModeEnabled) {
             createimp$demandMode = false;
@@ -311,8 +309,7 @@ public abstract class MixinFactoryPanelBehaviour implements IFactoryPanelBehavio
     }
 
     @Inject(method = "read", at = @At("TAIL"))
-    private void createimp$read(CompoundTag nbt, HolderLookup.Provider registries,
-                                boolean clientPacket, CallbackInfo ci) {
+    private void createimp$read(CompoundTag nbt, boolean clientPacket, CallbackInfo ci) {
         if (!isActive()) return;
         CompoundTag panelTag = nbt.getCompound(CreateLang.asId(slot.name()));
         createimp$demandMode = panelTag.getBoolean("CreateImpDemandMode");

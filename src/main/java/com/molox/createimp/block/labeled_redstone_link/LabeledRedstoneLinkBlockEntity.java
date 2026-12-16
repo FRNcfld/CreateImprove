@@ -215,14 +215,14 @@ public class LabeledRedstoneLinkBlockEntity extends SmartBlockEntity
     // ========== NBT ==========
 
     @Override
-    public void writeSafe(CompoundTag tag, HolderLookup.Provider registries) {
-        super.writeSafe(tag, registries);
+    public void writeSafe(CompoundTag tag) {
+        super.writeSafe(tag);
         tag.putString("FrequencyText", frequencyText);
     }
 
     @Override
-    public void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    protected void write(CompoundTag tag, boolean clientPacket) {
+        super.write(tag, clientPacket);
         tag.putString("FrequencyText", frequencyText);
         tag.putInt("TransmittedSignal", transmittedSignal);
         tag.putInt("ReceivedSignal", receivedSignal);
@@ -230,8 +230,8 @@ public class LabeledRedstoneLinkBlockEntity extends SmartBlockEntity
     }
 
     @Override
-    public void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
+    protected void read(CompoundTag tag, boolean clientPacket) {
+        super.read(tag, clientPacket);
         frequencyTextLoaded = tag.contains("FrequencyText");
         frequencyText = tag.getString("FrequencyText");
         if (frequencyText.isBlank()) frequencyText = DEFAULT_FREQUENCY_EN;
@@ -248,13 +248,13 @@ public class LabeledRedstoneLinkBlockEntity extends SmartBlockEntity
     }
 
     @Override
-    public boolean writeToClipboard(HolderLookup.Provider registries, CompoundTag tag, Direction side) {
+    public boolean writeToClipboard(CompoundTag tag, Direction side) {
         tag.putString("Frequency", frequencyText);
         return true;
     }
 
     @Override
-    public boolean readFromClipboard(HolderLookup.Provider registries, CompoundTag tag,
+    public boolean readFromClipboard(CompoundTag tag,
                                      Player player, Direction side, boolean simulate) {
         if (!tag.contains("Frequency")) return false;
         if (simulate) return true;

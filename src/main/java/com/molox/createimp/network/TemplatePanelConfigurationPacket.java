@@ -5,18 +5,12 @@ import com.molox.createimp.block.template_panel.TemplatePanelBehaviour;
 import com.molox.createimp.block.template_panel.TemplatePanelBlockEntity;
 import com.molox.createimp.block.template_panel.TemplatePanelConnection;
 import com.molox.createimp.block.template_panel.TemplatePanelPosition;
-import net.createmod.catnip.codecs.stream.CatnipLargerStreamCodecs;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
@@ -36,13 +30,13 @@ public record TemplatePanelConfigurationPacket(
     public static final CustomPacketPayload.Type<TemplatePanelConfigurationPacket> TYPE =
             new CustomPacketPayload.Type<>(new ResourceLocation(CreateImp.MODID, "configure_template_panel"));
 
-    public static final StreamCodec<RegistryFriendlyByteBuf, TemplatePanelConfigurationPacket> STREAM_CODEC = CatnipLargerStreamCodecs.composite(
+    public static final StreamCodec<RegistryFriendlyByteBuf, TemplatePanelConfigurationPacket> STREAM_CODEC = StreamCodec.composite(
             TemplatePanelPosition.STREAM_CODEC, TemplatePanelConfigurationPacket::position,
             ByteBufCodecs.STRING_UTF8, TemplatePanelConfigurationPacket::address,
             ByteBufCodecs.map(HashMap::new, TemplatePanelPosition.STREAM_CODEC, ByteBufCodecs.INT), TemplatePanelConfigurationPacket::inputAmounts,
-            ItemStack.OPTIONAL_LIST_STREAM_CODEC, TemplatePanelConfigurationPacket::craftingArrangement,
+            StreamCodecs.OPTIONAL_ITEM_STACK.apply(ByteBufCodecs.list()), TemplatePanelConfigurationPacket::craftingArrangement,
             ByteBufCodecs.VAR_INT, TemplatePanelConfigurationPacket::outputAmount,
-            net.createmod.catnip.codecs.stream.CatnipStreamCodecBuilders.nullable(TemplatePanelPosition.STREAM_CODEC), TemplatePanelConfigurationPacket::removeConnection,
+            StreamCodecs.nullable(TemplatePanelPosition.STREAM_CODEC), TemplatePanelConfigurationPacket::removeConnection,
             ByteBufCodecs.BOOL, TemplatePanelConfigurationPacket::reset,
             TemplatePanelConfigurationPacket::new
     );
@@ -59,7 +53,7 @@ public record TemplatePanelConfigurationPacket(
             if (!level.isLoaded(packet.position().pos())) {
                 return;
             }
-            if (!player.canInteractWithBlock(packet.position().pos(), 20.0)) {
+            if (!com.molox.createimp.util.InteractionHelper.canInteract(player, packet.position().pos(), 20.0)) {
                 return;
             }
             BlockEntity be = level.getBlockEntity(packet.position().pos());

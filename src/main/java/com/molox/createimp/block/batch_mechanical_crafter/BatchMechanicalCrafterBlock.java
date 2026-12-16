@@ -17,7 +17,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -142,14 +141,15 @@ public class BatchMechanicalCrafterBlock extends HorizontalKineticBlock
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level,
-                                              BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
+    public InteractionResult use(BlockState state, Level level,
+                                 BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
+        ItemStack stack = player.getItemInHand(hand);
         BlockEntity blockEntity = level.getBlockEntity(pos);
         if (!(blockEntity instanceof BatchMechanicalCrafterBlockEntity crafter))
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            return InteractionResult.PASS;
 
         if (com.simibubi.create.AllBlocks.MECHANICAL_ARM.isIn(stack))
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            return InteractionResult.PASS;
 
         boolean isHand = stack.isEmpty() && hand == InteractionHand.MAIN_HAND;
         boolean wrenched = AllItems.WRENCH.isIn(stack);
@@ -157,45 +157,45 @@ public class BatchMechanicalCrafterBlock extends HorizontalKineticBlock
         if (hitResult.getDirection() == state.getValue(HORIZONTAL_FACING)) {
             if (crafter.phase != BatchMechanicalCrafterBlockEntity.Phase.IDLE && !wrenched) {
                 crafter.ejectWholeGrid();
-                return ItemInteractionResult.SUCCESS;
+                return InteractionResult.SUCCESS;
             }
             if (crafter.phase == BatchMechanicalCrafterBlockEntity.Phase.IDLE && !isHand && !wrenched) {
-                if (level.isClientSide) return ItemInteractionResult.SUCCESS;
+                if (level.isClientSide) return InteractionResult.SUCCESS;
                 if (AllItems.CRAFTER_SLOT_COVER.isIn(stack)) {
-                    if (crafter.covered) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-                    if (!crafter.inventory.isEmpty()) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+                    if (crafter.covered) return InteractionResult.PASS;
+                    if (!crafter.inventory.isEmpty()) return InteractionResult.PASS;
                     crafter.covered = true;
                     crafter.setChanged();
                     crafter.sendData();
                     if (!player.isCreative()) stack.shrink(1);
-                    return ItemInteractionResult.SUCCESS;
+                    return InteractionResult.SUCCESS;
                 }
                 ItemStack remainder = BatchConnectedInputHandler.insertEvenly(level, pos, stack.copy(), false);
                 if (remainder.getCount() != stack.getCount())
                     player.setItemInHand(hand, remainder);
-                return ItemInteractionResult.SUCCESS;
+                return InteractionResult.SUCCESS;
             }
             ItemStack inSlot = crafter.getInventory().getItem(0);
             if (inSlot.isEmpty()) {
                 if (crafter.covered && !wrenched) {
-                    if (level.isClientSide) return ItemInteractionResult.SUCCESS;
+                    if (level.isClientSide) return InteractionResult.SUCCESS;
                     crafter.covered = false;
                     crafter.setChanged();
                     crafter.sendData();
                     if (!player.isCreative())
                         player.getInventory().placeItemBackInInventory(AllItems.CRAFTER_SLOT_COVER.asStack());
-                    return ItemInteractionResult.SUCCESS;
+                    return InteractionResult.SUCCESS;
                 }
-                return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+                return InteractionResult.PASS;
             }
             if (!isHand && !ItemStack.isSameItemSameTags(stack, inSlot))
-                return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-            if (level.isClientSide) return ItemInteractionResult.SUCCESS;
+                return InteractionResult.PASS;
+            if (level.isClientSide) return InteractionResult.SUCCESS;
             player.getInventory().placeItemBackInInventory(inSlot);
             crafter.getInventory().setStackInSlot(0, ItemStack.EMPTY);
-            return ItemInteractionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
-        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        return InteractionResult.PASS;
     }
 
     @Override

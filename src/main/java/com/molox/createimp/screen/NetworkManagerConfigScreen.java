@@ -15,7 +15,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.network.PacketDistributor;
+import com.molox.createimp.network.NetworkDistributor;
 import org.lwjgl.glfw.GLFW;
 
 public class NetworkManagerConfigScreen extends AbstractSimiScreen {
@@ -234,7 +234,7 @@ public class NetworkManagerConfigScreen extends AbstractSimiScreen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    public void renderBackground(GuiGraphics graphics) {
         int a = (int)(80.0f * Math.min(1.0f,
                 (ticksOpen + AnimationTickHolder.getPartialTicks()) / 20.0f)) << 24;
         graphics.fillGradient(0, 0, width, height, 0x101010 | a, 0x101010 | a);
@@ -248,7 +248,7 @@ public class NetworkManagerConfigScreen extends AbstractSimiScreen {
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollY) {
         int next = Mth.clamp(currentValue - (int) Math.signum(scrollY), 0, MAX_VALUE);
         if (next == currentValue) return false;
         setCursor(getCoordinateOfValue(next));
@@ -282,7 +282,7 @@ public class NetworkManagerConfigScreen extends AbstractSimiScreen {
     private void saveAndClose(int mouseX, int mouseY) {
         int chosen = getClosestValue(mouseX, mouseY);
         boolean wholeNetwork = (chosen == 1);
-        PacketDistributor.sendToServer(
+        NetworkDistributor.sendToServer(
                 new ApplyNetworkPacket(hand, targetPos, clickLocation, wholeNetwork));
         onClose();
     }

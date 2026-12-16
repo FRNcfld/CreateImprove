@@ -34,8 +34,8 @@ public record RedstoneLinkRouterComponentData(
     public static final Codec<RedstoneLinkRouterComponentData> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.STRING.fieldOf("type").forGetter(RedstoneLinkRouterComponentData::type),
             Codec.BOOL.fieldOf("not_marked").forGetter(RedstoneLinkRouterComponentData::notMarked),
-            ItemStack.OPTIONAL_CODEC.fieldOf("item_slot_1").forGetter(RedstoneLinkRouterComponentData::itemSlot1),
-            ItemStack.OPTIONAL_CODEC.fieldOf("item_slot_2").forGetter(RedstoneLinkRouterComponentData::itemSlot2),
+            com.molox.createimp.util.StackCodec.OPTIONAL_CODEC.fieldOf("item_slot_1").forGetter(RedstoneLinkRouterComponentData::itemSlot1),
+            com.molox.createimp.util.StackCodec.OPTIONAL_CODEC.fieldOf("item_slot_2").forGetter(RedstoneLinkRouterComponentData::itemSlot2),
             Codec.STRING.fieldOf("label_text").forGetter(RedstoneLinkRouterComponentData::labelText),
             RedstoneLinkRouterConnectionRef.CODEC.listOf().fieldOf("input_connections").forGetter(RedstoneLinkRouterComponentData::inputConnections),
             RedstoneLinkRouterConnectionRef.CODEC.listOf().fieldOf("output_connections").forGetter(RedstoneLinkRouterComponentData::outputConnections)

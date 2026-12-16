@@ -34,11 +34,9 @@ import net.createmod.catnip.lang.FontHelper;
 import net.createmod.catnip.platform.CatnipServices;
 import net.createmod.ponder.foundation.PonderIndex;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
@@ -46,13 +44,12 @@ import net.minecraftforge.client.ConfigScreenHandler;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.ModelEvent;
 import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
-import net.minecraftforge.client.event.RegisterMenuScreensEvent;
+import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 
-@Mod(value = CreateImp.MODID, dist = Dist.CLIENT)
 public class CreateImpClient {
 
     public CreateImpClient() {
@@ -63,7 +60,6 @@ public class CreateImpClient {
 
         modEventBus.addListener(CreateImpClient::onClientSetup);
         modEventBus.addListener(CreateImpClient::onRegisterRenderers);
-        modEventBus.addListener(CreateImpClient::onRegisterMenuScreens);
         modEventBus.addListener(CreateImpClient::onRegisterGuiOverlays);
         modEventBus.addListener(CreateImpClient::onRegisterAdditionalModels);
         modEventBus.addListener(CreateImpClient::onModifyBakingResult);
@@ -116,6 +112,7 @@ public class CreateImpClient {
         });
 
         event.enqueueWork(() -> {
+            registerMenuScreens();
             SimpleBlockEntityVisualizer.builder(ModBlockEntityTypes.BATCH_MECHANICAL_CRAFTER.get())
                     .factory(SingleAxisRotatingVisual.of(AllPartialModels.SHAFTLESS_COGWHEEL))
                     .skipVanillaRender(be -> false)
@@ -128,15 +125,15 @@ public class CreateImpClient {
     }
 
     private static void onRegisterGeometryLoaders(ModelEvent.RegisterGeometryLoaders event) {
-        event.register(BatchCrafterUnbakedGeometry.Loader.ID, BatchCrafterUnbakedGeometry.Loader.INSTANCE);
+        event.register(BatchCrafterUnbakedGeometry.Loader.ID.getPath(), BatchCrafterUnbakedGeometry.Loader.INSTANCE);
     }
 
     private static void onRegisterAdditionalModels(ModelEvent.RegisterAdditional event) {
-        event.register(ModelResourceLocation.standalone(BatchCrafterCTQuadLibrary.LIBRARY_MODEL));
+        event.register(BatchCrafterCTQuadLibrary.LIBRARY_MODEL);
     }
 
     private static void onModifyBakingResult(ModelEvent.ModifyBakingResult event) {
-        var libraryModel = event.getModels().get(ModelResourceLocation.standalone(BatchCrafterCTQuadLibrary.LIBRARY_MODEL));
+        var libraryModel = event.getModels().get(BatchCrafterCTQuadLibrary.LIBRARY_MODEL);
         if (libraryModel == null) {
             CreateImp.LOGGER.error("未能找到批量动力合成器连接纹理辅助模型(ct_library.json)，连接纹理替换将被跳过");
             return;
@@ -144,16 +141,16 @@ public class CreateImpClient {
         BatchCrafterCTQuadLibrary.init(libraryModel);
     }
 
-    private static void onRegisterMenuScreens(RegisterMenuScreensEvent event) {
-        event.register(ModMenuTypes.NETWORK_MANAGER_LABEL_EDITOR.get(),
+    private static void registerMenuScreens() {
+        MenuScreens.register(ModMenuTypes.NETWORK_MANAGER_LABEL_EDITOR.get(),
                 NetworkManagerLabelEditorScreen::new);
-        event.register(ModMenuTypes.NETWORK_MANAGER_LABEL_EDIT.get(),
+        MenuScreens.register(ModMenuTypes.NETWORK_MANAGER_LABEL_EDIT.get(),
                 NetworkManagerLabelEditScreen::new);
-        event.register(ModMenuTypes.BRASS_SCRAP_BUCKET.get(),
+        MenuScreens.register(ModMenuTypes.BRASS_SCRAP_BUCKET.get(),
                 BrassScrapBucketScreen::new);
-        event.register(ModMenuTypes.TEMPLATE_PANEL_SET_ITEM.get(),
+        MenuScreens.register(ModMenuTypes.TEMPLATE_PANEL_SET_ITEM.get(),
                 TemplatePanelSetItemScreen::new);
-        event.register(ModMenuTypes.REDSTONE_LINK_ROUTER_SET_ITEM.get(),
+        MenuScreens.register(ModMenuTypes.REDSTONE_LINK_ROUTER_SET_ITEM.get(),
                 RedstoneLinkRouterSetItemScreen::new);
     }
 
@@ -182,7 +179,7 @@ public class CreateImpClient {
 
     private static void onRegisterGuiOverlays(RegisterGuiOverlaysEvent event) {
         event.registerAbove(VanillaGuiOverlay.HOTBAR.id(),
-                new ResourceLocation(CreateImp.MODID, "network_manager_hud"),
+                CreateImp.MODID + ":network_manager_hud",
                 (gui, guiGraphics, partialTick, screenWidth, screenHeight) ->
                         NetworkManagerClientHandler.renderHud(guiGraphics, partialTick)
         );

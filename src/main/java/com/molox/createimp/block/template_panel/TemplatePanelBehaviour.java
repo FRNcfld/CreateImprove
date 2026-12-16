@@ -1,5 +1,7 @@
 package com.molox.createimp.block.template_panel;
 
+import net.minecraftforge.network.NetworkHooks;
+
 import com.google.common.cache.Cache;
 import com.molox.createimp.client.NetworkManagerClientHandler;
 import com.molox.createimp.registry.ModBlocks;
@@ -21,8 +23,7 @@ import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsBoard;
 import com.simibubi.create.foundation.blockEntity.behaviour.filtering.FilteringBehaviour;
 import com.simibubi.create.foundation.utility.CreateLang;
 import com.simibubi.create.foundation.utility.TickBasedCache;
-import net.createmod.catnip.codecs.CatnipCodecUtils;
-import net.createmod.catnip.codecs.CatnipCodecs;
+import com.molox.createimp.util.CodecUtils;
 import net.createmod.catnip.gui.ScreenOpener;
 import net.createmod.catnip.platform.CatnipServices;
 import net.minecraft.ChatFormatting;
@@ -443,7 +444,7 @@ public class TemplatePanelBehaviour extends FilteringBehaviour implements MenuPr
             return;
         }
         boolean isClientSide = player.level().isClientSide;
-        if (!this.targeting.isEmpty() && player.getItemInHand(hand).is(Tags.Items.TOOLS_WRENCH)) {
+        if (!this.targeting.isEmpty() && com.simibubi.create.AllItems.WRENCH.isIn(player.getItemInHand(hand))) {
             int sharedMode = -1;
             for (TemplatePanelPosition target : this.targeting) {
                 TemplatePanelBehaviour at = at(this.getWorld(), target);
@@ -472,7 +473,7 @@ public class TemplatePanelBehaviour extends FilteringBehaviour implements MenuPr
         if (this.getFilter().isEmpty()) {
             if (heldItem.isEmpty()) {
                 if (!isClientSide && player instanceof ServerPlayer sp) {
-                    sp.openMenu(this, buf -> TemplatePanelPosition.STREAM_CODEC.encode(buf, this.getPanelPosition()));
+                    NetworkHooks.openScreen(sp, this, buf -> TemplatePanelPosition.STREAM_CODEC.encode(buf, this.getPanelPosition()));
                 }
                 return;
             }
@@ -590,12 +591,12 @@ public class TemplatePanelBehaviour extends FilteringBehaviour implements MenuPr
     }
 
     @Override
-    public void writeSafe(CompoundTag nbt, HolderLookup.Provider registries) {
+    public void writeSafe(CompoundTag nbt) {
         if (!this.active) {
             return;
         }
         CompoundTag panelTag = new CompoundTag();
-        panelTag.put("Filter", this.getFilter().saveOptional(registries));
+        panelTag.put("Filter", this.getFilter().serializeNBT());
         panelTag.putUUID("Freq", this.network);
         panelTag.putString("RecipeAddress", this.recipeAddress);
         panelTag.putInt("RecipeOutput", this.recipeOutput);
@@ -603,7 +604,8 @@ public class TemplatePanelBehaviour extends FilteringBehaviour implements MenuPr
     }
 
     @Override
-    public void write(CompoundTag nbt, HolderLookup.Provider registries, boolean clientPacket) {
+    public void write(CompoundTag nbt, boolean clientPacket) {
+        HolderLookup.Provider registries = blockEntity.getLevel() != null ? blockEntity.getLevel().registryAccess() : net.minecraft.core.RegistryAccess.EMPTY;
         if (!this.active) {
             return;
         }
@@ -612,38 +614,39 @@ public class TemplatePanelBehaviour extends FilteringBehaviour implements MenuPr
             this.demandMode = false;
         }
         CompoundTag panelTag = new CompoundTag();
-        super.write(panelTag, registries, clientPacket);
-        panelTag.put("Targeting", CatnipCodecUtils.encode(CatnipCodecs.set(TemplatePanelPosition.CODEC), registries, this.targeting).orElseThrow());
-        panelTag.put("TargetedBy", CatnipCodecUtils.encode(com.mojang.serialization.Codec.list(TemplatePanelConnection.CODEC), registries, new java.util.ArrayList<>(this.targetedBy.values())).orElseThrow());
+        super.write(panelTag, clientPacket);
+        panelTag.put("Targeting", CodecUtils.encode(CodecUtils.set(TemplatePanelPosition.CODEC), registries, this.targeting).orElseThrow());
+        panelTag.put("TargetedBy", CodecUtils.encode(com.mojang.serialization.Codec.list(TemplatePanelConnection.CODEC), registries, new java.util.ArrayList<>(this.targetedBy.values())).orElseThrow());
         panelTag.putString("RecipeAddress", this.recipeAddress);
         panelTag.putInt("RecipeOutput", this.recipeOutput);
         panelTag.putUUID("Freq", this.network);
         panelTag.putBoolean("DemandMode", this.demandMode);
         panelTag.putInt("LevelInStorage", this.lastReportedLevelInStorage);
-        panelTag.put("Craft", net.createmod.catnip.nbt.NBTHelper.writeItemList(this.activeCraftingArrangement, registries));
+        panelTag.put("Craft", net.createmod.catnip.utility.NBTHelper.writeItemList(this.activeCraftingArrangement));
         nbt.put(CreateLang.asId(this.slot.name()), panelTag);
     }
 
     @Override
-    public void read(CompoundTag nbt, HolderLookup.Provider registries, boolean clientPacket) {
+    public void read(CompoundTag nbt, boolean clientPacket) {
+        HolderLookup.Provider registries = blockEntity.getLevel() != null ? blockEntity.getLevel().registryAccess() : net.minecraft.core.RegistryAccess.EMPTY;
         CompoundTag panelTag = nbt.getCompound(CreateLang.asId(this.slot.name()));
         if (panelTag.isEmpty()) {
             this.active = false;
             return;
         }
         this.active = true;
-        this.filter = FilterItemStack.of(registries, panelTag.getCompound("Filter"));
+        this.filter = FilterItemStack.of(panelTag.getCompound("Filter"));
         if (panelTag.hasUUID("Freq")) {
             this.network = panelTag.getUUID("Freq");
         }
         this.demandMode = panelTag.getBoolean("DemandMode");
         this.lastReportedLevelInStorage = panelTag.getInt("LevelInStorage");
         this.targeting.clear();
-        this.targeting.addAll(CatnipCodecUtils.decode(CatnipCodecs.set(TemplatePanelPosition.CODEC), registries, panelTag.get("Targeting")).orElse(Set.of()));
+        this.targeting.addAll(CodecUtils.decode(CodecUtils.set(TemplatePanelPosition.CODEC), registries, panelTag.get("Targeting")).orElse(Set.of()));
         this.targetedBy.clear();
-        CatnipCodecUtils.decode(com.mojang.serialization.Codec.list(TemplatePanelConnection.CODEC), registries, (Tag) panelTag.get("TargetedBy")).orElse(List.of())
+        CodecUtils.decode(com.mojang.serialization.Codec.list(TemplatePanelConnection.CODEC), registries, (Tag) panelTag.get("TargetedBy")).orElse(List.of())
                 .forEach(c -> this.targetedBy.put(c.from, c));
-        this.activeCraftingArrangement = net.createmod.catnip.nbt.NBTHelper.readItemList((ListTag) panelTag.getList("Craft", 10), registries);
+        this.activeCraftingArrangement = net.createmod.catnip.utility.NBTHelper.readItemList((ListTag) panelTag.getList("Craft", 10));
         this.recipeAddress = panelTag.getString("RecipeAddress");
         this.recipeOutput = panelTag.getInt("RecipeOutput");
     }
@@ -804,12 +807,12 @@ public class TemplatePanelBehaviour extends FilteringBehaviour implements MenuPr
     }
 
     @Override
-    public boolean readFromClipboard(HolderLookup.Provider registries, CompoundTag tag, Player player, Direction side, boolean simulate) {
+    public boolean readFromClipboard(CompoundTag tag, Player player, Direction side, boolean simulate) {
         return false;
     }
 
     @Override
-    public boolean writeToClipboard(HolderLookup.Provider registries, CompoundTag tag, Direction side) {
+    public boolean writeToClipboard(CompoundTag tag, Direction side) {
         return false;
     }
 

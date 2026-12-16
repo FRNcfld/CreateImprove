@@ -1,6 +1,5 @@
 package com.molox.createimp.block.andesite_scrap_bucket;
 
-import com.mojang.serialization.MapCodec;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionResult;
@@ -13,15 +12,9 @@ import org.jetbrains.annotations.Nullable;
 
 public class AndesiteScrapBucketBlock extends BaseEntityBlock implements IWrenchable {
 
-    public static final MapCodec<AndesiteScrapBucketBlock> CODEC = simpleCodec(AndesiteScrapBucketBlock::new);
 
     public AndesiteScrapBucketBlock(Properties properties) {
         super(properties);
-    }
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
     }
 
     @Override
@@ -30,7 +23,7 @@ public class AndesiteScrapBucketBlock extends BaseEntityBlock implements IWrench
     }
 
     @Override
-    protected RenderShape getRenderShape(BlockState state) {
+    public RenderShape getRenderShape(BlockState state) {
         return RenderShape.MODEL;
     }
 

@@ -8,7 +8,7 @@ import com.simibubi.create.foundation.gui.menu.GhostItemMenu;
 import com.simibubi.create.foundation.utility.CreateLang;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Vec3i;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -27,7 +27,7 @@ public class TemplatePanelSetItemMenu extends GhostItemMenu<TemplatePanelBehavio
     public static final int ITEM_SLOT_X = 74;
     public static final int ITEM_SLOT_Y = 28;
 
-    public TemplatePanelSetItemMenu(int id, Inventory inv, RegistryFriendlyByteBuf buf) {
+    public TemplatePanelSetItemMenu(int id, Inventory inv, FriendlyByteBuf buf) {
         this(ModMenuTypes.TEMPLATE_PANEL_SET_ITEM.get(), id, inv, buf);
     }
 
@@ -35,7 +35,7 @@ public class TemplatePanelSetItemMenu extends GhostItemMenu<TemplatePanelBehavio
         super(type, id, inv, contentHolder);
     }
 
-    public TemplatePanelSetItemMenu(MenuType<?> type, int id, Inventory inv, RegistryFriendlyByteBuf extraData) {
+    public TemplatePanelSetItemMenu(MenuType<?> type, int id, Inventory inv, FriendlyByteBuf extraData) {
         super(type, id, inv, extraData);
     }
 
@@ -55,7 +55,7 @@ public class TemplatePanelSetItemMenu extends GhostItemMenu<TemplatePanelBehavio
 
     @Override
     @OnlyIn(Dist.CLIENT)
-    protected TemplatePanelBehaviour createOnClient(RegistryFriendlyByteBuf extraData) {
+    protected TemplatePanelBehaviour createOnClient(FriendlyByteBuf extraData) {
         TemplatePanelPosition pos = TemplatePanelPosition.STREAM_CODEC.decode(extraData);
         return TemplatePanelBehaviour.at((BlockAndTintGetter) Minecraft.getInstance().level, pos);
     }

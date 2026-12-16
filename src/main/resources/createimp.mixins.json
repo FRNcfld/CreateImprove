@@ -6,14 +6,11 @@
   "refmap": "createimp.refmap.json",
   "mixins": [
     "MixinAbstractContainerMenu",
-    "MixinClipboardScreen",
     "MixinGhostItemMenuControllerText",
     "MixinLinkedControllerInputText",
     "MixinLinkedControllerBindText",
     "MixinLinkedControllerServerTextTick",
     "MixinFactoryPanelBehaviour",
-    "MixinFactoryPanelScreen",
-    "AbstractSimiScreenAccessor",
     "MixinMechanicalCraftingRecipe",
     "MixinPackagerItemHandler",
     "MixinPackagerBlock",
@@ -23,16 +20,19 @@
     "MixinLogisticsManager",
     "MixinLogisticalStockRequestPacket",
     "MixinInventorySummaryTemplateGuard",
-    "MixinStockKeeperRequestScreen",
-    "MixinStockKeeperTransferHandler",
-    "StockKeeperCategoryEntryAccessor",
     "MixinStockTickerInteractionHandler",
-    "MixinRedstoneRequesterBlockEntity",
-    "MixinRedstoneRequesterScreen"
+    "MixinRedstoneRequesterBlockEntity"
   ],
   "client": [
     "MixinAbstractSimiContainerScreenControllerText",
-    "MixinLinkedControllerTextScreen"
+    "MixinLinkedControllerTextScreen",
+    "MixinClipboardScreen",
+    "MixinFactoryPanelScreen",
+    "MixinRedstoneRequesterScreen",
+    "MixinStockKeeperRequestScreen",
+    "MixinStockKeeperTransferHandler",
+    "AbstractSimiScreenAccessor",
+    "StockKeeperCategoryEntryAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

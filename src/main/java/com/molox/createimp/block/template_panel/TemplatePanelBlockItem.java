@@ -6,14 +6,12 @@ import com.simibubi.create.foundation.block.IBE;
 import com.simibubi.create.foundation.utility.CreateLang;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -47,17 +45,18 @@ public class TemplatePanelBlockItem extends LogisticallyLinkedBlockItem {
 
     public static ItemStack fixCtrlCopiedStack(ItemStack stack) {
         if (isTuned(stack) && networkFromStack(stack) == null) {
-            CompoundTag bet = stack.getOrDefault(DataComponents.BLOCK_ENTITY_DATA, CustomData.EMPTY).copyTag();
+            CompoundTag bet = BlockItem.getBlockEntityData(stack);
             UUID frequency = UUID.randomUUID();
-            for (TemplatePanelBlock.PanelSlot slot : TemplatePanelBlock.PanelSlot.values()) {
-                CompoundTag panelTag = bet.getCompound(CreateLang.asId(slot.name()));
-                if (!panelTag.hasUUID("Freq")) continue;
-                frequency = panelTag.getUUID("Freq");
+            if (bet != null) {
+                for (TemplatePanelBlock.PanelSlot slot : TemplatePanelBlock.PanelSlot.values()) {
+                    CompoundTag panelTag = bet.getCompound(CreateLang.asId(slot.name()));
+                    if (!panelTag.hasUUID("Freq")) continue;
+                    frequency = panelTag.getUUID("Freq");
+                }
             }
-            bet = new CompoundTag();
-            bet.putUUID("Freq", frequency);
-            BlockEntity.addEntityType(bet, ((IBE<?>) ((BlockItem) stack.getItem()).getBlock()).getBlockEntityType());
-            stack.set(DataComponents.BLOCK_ENTITY_DATA, CustomData.of(bet));
+            CompoundTag newBet = new CompoundTag();
+            newBet.putUUID("Freq", frequency);
+            BlockItem.setBlockEntityData(stack, ((IBE<?>) ((BlockItem) stack.getItem()).getBlock()).getBlockEntityType(), newBet);
         }
         return stack;
     }

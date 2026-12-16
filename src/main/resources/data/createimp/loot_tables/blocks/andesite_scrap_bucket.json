@@ -11,11 +11,10 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "createimp:redstone_link_router"
+          "name": "createimp:andesite_scrap_bucket"
         }
       ],
       "rolls": 1.0
     }
-  ],
-  "random_sequence": "createimp:blocks/redstone_link_router"
+  ]
 }

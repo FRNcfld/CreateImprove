@@ -13,7 +13,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.network.PacketDistributor;
+import com.molox.createimp.network.NetworkDistributor;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -45,7 +45,7 @@ public abstract class MixinLinkedControllerTextScreen implements LinkedControlle
             boolean configured = LinkedControllerTextFrequencies.has(menu.contentHolder, button);
             if (configured && mouseButton == 1) {
                 LinkedControllerTextFrequencies.set(menu.contentHolder, button, "");
-                PacketDistributor.sendToServer(new SaveLinkedControllerTextPacket(menu.containerId, button, "", true));
+                NetworkDistributor.sendToServer(new SaveLinkedControllerTextPacket(menu.containerId, button, "", true));
                 return true;
             }
             if ((configured && mouseButton == 0) || (!configured && mouseButton == 2)) {
@@ -59,7 +59,7 @@ public abstract class MixinLinkedControllerTextScreen implements LinkedControlle
                         menu.ghostInventory.setStackInSlot(ghost, ItemStack.EMPTY);
                         menu.getSlot(36 + ghost).setChanged();
                     }
-                    PacketDistributor.sendToServer(new SaveLinkedControllerTextPacket(menu.containerId, button, text, false));
+                    NetworkDistributor.sendToServer(new SaveLinkedControllerTextPacket(menu.containerId, button, text, false));
                 }, () -> {}, () -> {
                     if (Minecraft.getInstance().player != null
                             && Minecraft.getInstance().player.containerMenu == menu) {
@@ -75,7 +75,7 @@ public abstract class MixinLinkedControllerTextScreen implements LinkedControlle
         return false;
     }
 
-    @Inject(method = "renderTooltip", at = @At("HEAD"))
+    @Inject(method = "renderTooltip", at = @At("HEAD"), remap = true)
     private void createimp$shadeTextSlots(GuiGraphics graphics, int mouseX, int mouseY, CallbackInfo ci) {
         LinkedControllerScreen screen = createimp$self();
         // Render the disabled-slot mask above slot contents (Z=100), below tooltips.

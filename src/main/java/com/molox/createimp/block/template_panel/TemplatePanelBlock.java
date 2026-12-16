@@ -1,7 +1,6 @@
 package com.molox.createimp.block.template_panel;
 
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.MapCodec;
 import com.molox.createimp.registry.ModBlockEntityTypes;
 import com.molox.createimp.registry.ModItems;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
@@ -10,8 +9,7 @@ import com.simibubi.create.api.schematic.requirement.SpecialBlockItemRequirement
 import com.simibubi.create.foundation.block.IBE;
 import com.simibubi.create.foundation.block.ProperWaterloggedBlock;
 import com.simibubi.create.foundation.utility.CreateLang;
-import io.netty.buffer.ByteBuf;
-import net.createmod.catnip.codecs.stream.CatnipStreamCodecBuilders;
+import com.molox.createimp.network.StreamCodecs;
 import net.createmod.catnip.lang.Lang;
 import net.createmod.catnip.math.AngleHelper;
 import net.createmod.catnip.math.VecHelper;
@@ -19,13 +17,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.codec.StreamCodec;
+import com.molox.createimp.network.StreamCodec;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
@@ -65,7 +62,6 @@ import java.util.UUID;
 public class TemplatePanelBlock extends FaceAttachedHorizontalDirectionalBlock
         implements ProperWaterloggedBlock, IBE<TemplatePanelBlockEntity>, IWrenchable, SpecialBlockItemRequirement {
 
-    public static final MapCodec<TemplatePanelBlock> CODEC = simpleCodec(TemplatePanelBlock::new);
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
 
     public TemplatePanelBlock(BlockBehaviour.Properties properties) {
@@ -164,7 +160,7 @@ public class TemplatePanelBlock extends FaceAttachedHorizontalDirectionalBlock
         if (placer == null) {
             return;
         }
-        double range = placer.getAttributeValue(Attributes.BLOCK_INTERACTION_RANGE) + 1.0;
+        double range = placer.getAttributeValue(net.minecraftforge.common.ForgeMod.BLOCK_REACH.get()) + 1.0;
         HitResult hitResult = placer.pick(range, 1.0f, false);
         Vec3 location = hitResult.getLocation();
         if (location == null) {
@@ -176,24 +172,25 @@ public class TemplatePanelBlock extends FaceAttachedHorizontalDirectionalBlock
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
+    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
         if (player == null) {
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            return InteractionResult.PASS;
         }
+        ItemStack stack = player.getItemInHand(hand);
         if (level.isClientSide) {
-            return ItemInteractionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
         if (!(stack.getItem() == ModItems.TEMPLATE_PANEL.get())) {
-            return ItemInteractionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
         Vec3 location = hitResult.getLocation();
         if (location == null) {
-            return ItemInteractionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
         if (!TemplatePanelBlockItem.isTuned(stack)) {
             com.simibubi.create.AllSoundEvents.DENY.playOnServer(level, (Vec3i) pos);
             player.displayClientMessage(CreateLang.translate("factory_panel.tune_before_placing").component(), true);
-            return ItemInteractionResult.FAIL;
+            return InteractionResult.FAIL;
         }
         PanelSlot newSlot = getTargetedSlot(pos, state, location);
         withBlockEntityDo(level, pos, fpbe -> {
@@ -211,7 +208,7 @@ public class TemplatePanelBlock extends FaceAttachedHorizontalDirectionalBlock
                 player.setItemInHand(hand, ItemStack.EMPTY);
             }
         });
-        return ItemInteractionResult.SUCCESS;
+        return InteractionResult.SUCCESS;
     }
 
     @Override
@@ -223,7 +220,7 @@ public class TemplatePanelBlock extends FaceAttachedHorizontalDirectionalBlock
     }
 
     private boolean tryDestroySubPanelFirst(BlockState state, Level level, BlockPos pos, Player player) {
-        double range = player.getAttributeValue(Attributes.BLOCK_INTERACTION_RANGE) + 1.0;
+        double range = player.getAttributeValue(net.minecraftforge.common.ForgeMod.BLOCK_REACH.get()) + 1.0;
         HitResult hitResult = player.pick(range, 1.0f, false);
         Vec3 location = hitResult.getLocation();
         PanelSlot destroyedSlot = getTargetedSlot(pos, state, location);
@@ -355,19 +352,14 @@ public class TemplatePanelBlock extends FaceAttachedHorizontalDirectionalBlock
     }
 
     @NotNull
-    @Override
-    protected MapCodec<? extends FaceAttachedHorizontalDirectionalBlock> codec() {
-        return CODEC;
-    }
-
     public enum PanelSlot implements StringRepresentable {
         TOP_LEFT(1, 1),
         TOP_RIGHT(0, 1),
         BOTTOM_LEFT(1, 0),
         BOTTOM_RIGHT(0, 0);
 
-        public static final Codec<PanelSlot> CODEC = StringRepresentable.fromValues(PanelSlot::values);
-        public static final StreamCodec<ByteBuf, PanelSlot> STREAM_CODEC = CatnipStreamCodecBuilders.ofEnum(PanelSlot.class);
+        public static final Codec<PanelSlot> CODEC = StringRepresentable.fromEnum(PanelSlot::values);
+        public static final StreamCodec<com.molox.createimp.network.RegistryFriendlyByteBuf, PanelSlot> STREAM_CODEC = StreamCodecs.enumCodec(PanelSlot.class);
 
         public final int xOffset;
         public final int yOffset;

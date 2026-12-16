@@ -1,5 +1,7 @@
 package com.molox.createimp.screen;
 
+import com.molox.createimp.network.NetworkDistributor;
+
 import com.molox.createimp.block.template_panel.TemplatePanelBehaviour;
 import com.molox.createimp.block.template_panel.TemplatePanelConnection;
 import com.molox.createimp.block.template_panel.TemplatePanelConnectionHandler;
@@ -27,13 +29,12 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import com.molox.createimp.network.CustomPacketPayload;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.ShapedRecipe;
 
@@ -248,7 +249,7 @@ public class TemplatePanelScreen extends AbstractSimiScreen {
                 this.craftingActive = !this.craftingActive;
                 this.init();
                 if (this.craftingActive) {
-                    this.outputConfig.count = finalRecipeForActivation.getResultItem((HolderLookup.Provider) this.minecraft.level.registryAccess()).getCount();
+                    this.outputConfig.count = finalRecipeForActivation.getResultItem(this.minecraft.level.registryAccess()).getCount();
                 }
             });
             this.activateCraftingButton.setToolTip(CreateLang.translate("gui.factory_panel.activate_crafting").component());
@@ -266,7 +267,7 @@ public class TemplatePanelScreen extends AbstractSimiScreen {
                 boolean newState = !this.behaviour.demandMode;
                 this.behaviour.demandMode = newState;
                 this.demandModeButton.green = newState;
-                CatnipServices.NETWORK.sendToServer((CustomPacketPayload) new com.molox.createimp.network.SaveTemplatePanelDemandModePacket(
+                NetworkDistributor.sendToServer(new com.molox.createimp.network.SaveTemplatePanelDemandModePacket(
                         this.behaviour.getPanelPosition(), newState));
             });
             this.demandModeButton.setToolTip(Component.translatable("createimp.gui.factory_panel.demand_mode.title"));
@@ -463,14 +464,14 @@ public class TemplatePanelScreen extends AbstractSimiScreen {
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollY) {
         int x = this.guiLeft;
         int y = this.guiTop;
-        if (this.addressBox.mouseScrolled(mouseX, mouseY, scrollX, scrollY)) {
+        if (this.addressBox.mouseScrolled(mouseX, mouseY, scrollY)) {
             return true;
         }
         if (this.craftingActive) {
-            return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+            return super.mouseScrolled(mouseX, mouseY, scrollY);
         }
         for (int i = 0; i < this.inputConfig.size(); ++i) {
             int inputX = x + 68 + i % 3 * 20;
@@ -490,7 +491,7 @@ public class TemplatePanelScreen extends AbstractSimiScreen {
             this.outputConfig.count = Mth.clamp((int) (this.outputConfig.count + Math.signum(scrollY) * (hasShiftDown() ? 10 : 1)), 1, 64);
             return true;
         }
-        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+        return super.mouseScrolled(mouseX, mouseY, scrollY);
     }
 
     @Override
@@ -515,7 +516,7 @@ public class TemplatePanelScreen extends AbstractSimiScreen {
         String address = this.addressBox.getValue();
         TemplatePanelConfigurationPacket packet = new TemplatePanelConfigurationPacket(
                 pos, address, inputs, craftingArrangement, this.outputConfig.count, toRemove, this.sendReset);
-        CatnipServices.NETWORK.sendToServer((CustomPacketPayload) packet);
+        NetworkDistributor.sendToServer(packet);
     }
 
     private void searchForCraftingRecipe() {
@@ -531,13 +532,13 @@ public class TemplatePanelScreen extends AbstractSimiScreen {
         Set<Item> itemsToUse = this.inputConfig.stream().map(b -> b.stack).filter(i -> !i.isEmpty()).map(ItemStack::getItem).collect(Collectors.toSet());
         ClientLevel level = Minecraft.getInstance().level;
         this.availableCraftingRecipe = level.getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING).parallelStream()
-                .filter(r -> output.getItem() == r.value().getResultItem((HolderLookup.Provider) level.registryAccess()).getItem())
+                .filter(r -> output.getItem() == r.getResultItem(level.registryAccess()).getItem())
                 .filter(r -> {
                     if (AllRecipeTypes.shouldIgnoreInAutomation(r)) {
                         return false;
                     }
                     HashSet<Item> itemsUsed = new HashSet<>();
-                    for (Ingredient ingredient : r.value().getIngredients()) {
+                    for (Ingredient ingredient : r.getIngredients()) {
                         if (ingredient.isEmpty()) continue;
                         boolean available = false;
                         for (BigItemStack bis : this.inputConfig) {
@@ -551,19 +552,19 @@ public class TemplatePanelScreen extends AbstractSimiScreen {
                         }
                     }
                     return itemsUsed.size() >= itemsToUse.size();
-                }).findAny().map(RecipeHolder::value).orElse(null);
+                }).findAny().orElse(null);
         if (this.availableCraftingRecipe != null) {
             return;
         }
         RecipeType<MechanicalCraftingRecipe> mechanicalType = AllRecipeTypes.MECHANICAL_CRAFTING.getType();
         this.availableMechanicalRecipe = level.getRecipeManager().getAllRecipesFor(mechanicalType).parallelStream()
-                .filter(r -> output.getItem() == r.value().getResultItem((HolderLookup.Provider) level.registryAccess()).getItem())
+                .filter(r -> output.getItem() == r.getResultItem(level.registryAccess()).getItem())
                 .filter(r -> {
                     if (AllRecipeTypes.shouldIgnoreInAutomation(r)) {
                         return false;
                     }
                     HashSet<Item> itemsUsed = new HashSet<>();
-                    for (Ingredient ingredient : r.value().getIngredients()) {
+                    for (Ingredient ingredient : r.getIngredients()) {
                         if (ingredient.isEmpty()) continue;
                         boolean available = false;
                         for (BigItemStack bis : this.inputConfig) {
@@ -577,6 +578,6 @@ public class TemplatePanelScreen extends AbstractSimiScreen {
                         }
                     }
                     return itemsUsed.size() >= itemsToUse.size();
-                }).findAny().map(RecipeHolder::value).orElse(null);
+                }).findAny().orElse(null);
     }
 }

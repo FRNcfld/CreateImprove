@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 public abstract class MixinPackagerBlock {
 
     @ModifyVariable(method = "getStateForPlacement", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/world/item/context/BlockPlaceContext;getPlayer()Lnet/minecraft/world/entity/player/Player;"), ordinal = 0)
+            target = "Lnet/minecraft/world/item/context/BlockPlaceContext;getPlayer()Lnet/minecraft/world/entity/player/Player;"), ordinal = 0, remap = true)
     private Direction createimp$checkWorkWarehouseFacing(Direction preferredFacing, BlockPlaceContext context) {
         if (preferredFacing != null) {
             return preferredFacing;

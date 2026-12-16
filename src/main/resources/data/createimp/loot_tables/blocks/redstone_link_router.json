@@ -11,11 +11,10 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "createimp:process_manager"
+          "name": "createimp:redstone_link_router"
         }
       ],
       "rolls": 1.0
     }
-  ],
-  "random_sequence": "createimp:blocks/process_manager"
+  ]
 }

@@ -1,15 +1,13 @@
 package com.molox.createimp.network;
 
+import net.minecraftforge.network.NetworkHooks;
+
 import com.molox.createimp.CreateImp;
 import com.molox.createimp.block.redstone_link_router.RedstoneLinkRouterBlockEntity;
 import com.molox.createimp.registry.ModMenuTypes;
 import com.molox.createimp.screen.RedstoneLinkRouterSetItemMenu;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.MenuProvider;
@@ -17,7 +15,6 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /**
  * 路由器界面里左键点击一个物品终端模块时，客户端发给服务端的"请求打开配置菜单"包。
@@ -39,11 +36,11 @@ public record OpenRedstoneLinkRouterSetItemPacket(
 
     public static final StreamCodec<RegistryFriendlyByteBuf, OpenRedstoneLinkRouterSetItemPacket> STREAM_CODEC =
             StreamCodec.composite(
-                    BlockPos.STREAM_CODEC, OpenRedstoneLinkRouterSetItemPacket::pos,
+                    StreamCodecs.BLOCK_POS, OpenRedstoneLinkRouterSetItemPacket::pos,
                     ByteBufCodecs.VAR_INT, OpenRedstoneLinkRouterSetItemPacket::rowIndex,
                     ByteBufCodecs.VAR_INT, OpenRedstoneLinkRouterSetItemPacket::slotIndex,
-                    ItemStack.OPTIONAL_STREAM_CODEC, OpenRedstoneLinkRouterSetItemPacket::fallbackItem1,
-                    ItemStack.OPTIONAL_STREAM_CODEC, OpenRedstoneLinkRouterSetItemPacket::fallbackItem2,
+                    StreamCodecs.OPTIONAL_ITEM_STACK, OpenRedstoneLinkRouterSetItemPacket::fallbackItem1,
+                    StreamCodecs.OPTIONAL_ITEM_STACK, OpenRedstoneLinkRouterSetItemPacket::fallbackItem2,
                     OpenRedstoneLinkRouterSetItemPacket::new
             );
 
@@ -56,7 +53,7 @@ public record OpenRedstoneLinkRouterSetItemPacket(
         context.enqueueWork(() -> {
             ServerPlayer player = (ServerPlayer) context.player();
             if (!player.level().isLoaded(packet.pos())) return;
-            if (!player.canInteractWithBlock(packet.pos(), 20.0)) return;
+            if (!com.molox.createimp.util.InteractionHelper.canInteract(player, packet.pos(), 20.0)) return;
 
             ItemStack item1 = packet.fallbackItem1();
             ItemStack item2 = packet.fallbackItem2();
@@ -68,7 +65,7 @@ public record OpenRedstoneLinkRouterSetItemPacket(
             ItemStack finalItem1 = item1;
             ItemStack finalItem2 = item2;
 
-            player.openMenu(new MenuProvider() {
+            NetworkHooks.openScreen(player, new MenuProvider() {
                 @Override
                 public Component getDisplayName() {
                     return Component.empty();
@@ -82,11 +79,11 @@ public record OpenRedstoneLinkRouterSetItemPacket(
                             finalItem1, finalItem2);
                 }
             }, buf -> {
-                BlockPos.STREAM_CODEC.encode(buf, packet.pos());
+                StreamCodecs.BLOCK_POS.encode(buf, packet.pos());
                 buf.writeVarInt(packet.rowIndex());
                 buf.writeVarInt(packet.slotIndex());
-                ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, finalItem1);
-                ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, finalItem2);
+                StreamCodecs.OPTIONAL_ITEM_STACK.encode(buf, finalItem1);
+                StreamCodecs.OPTIONAL_ITEM_STACK.encode(buf, finalItem2);
             });
         });
     }

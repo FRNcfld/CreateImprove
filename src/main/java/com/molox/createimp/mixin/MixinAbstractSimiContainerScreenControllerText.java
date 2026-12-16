@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(value = AbstractSimiContainerScreen.class, remap = false)
 public abstract class MixinAbstractSimiContainerScreenControllerText {
-    @Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true, remap = true)
     private void createimp$controllerTextClick(double x, double y, int button,
                                                 CallbackInfoReturnable<Boolean> cir) {
         if (this instanceof LinkedControllerTextScreenBridge bridge

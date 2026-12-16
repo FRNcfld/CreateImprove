@@ -1,6 +1,7 @@
 package com.molox.createimp.block.work_warehouse;
 
-import com.mojang.serialization.MapCodec;
+import net.minecraft.world.InteractionHand;
+
 import com.molox.createimp.network.OpenWorkWarehouseGuiPacket;
 import com.molox.createimp.registry.ModBlockEntityTypes;
 import com.simibubi.create.AllItems;
@@ -27,13 +28,11 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.BlockHitResult;
-import net.neoforged.neoforge.network.PacketDistributor;
+import com.molox.createimp.network.NetworkDistributor;
 
 public class WorkWarehouseBlock extends WrenchableDirectionalBlock
         implements IBE<WorkWarehouseBlockEntity> {
 
-    public static final MapCodec<WorkWarehouseBlock> CODEC =
-            simpleCodec(WorkWarehouseBlock::new);
 
     public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
@@ -44,11 +43,6 @@ public class WorkWarehouseBlock extends WrenchableDirectionalBlock
                 .setValue(FACING, Direction.UP)
                 .setValue(AXIS, Direction.Axis.Z)
                 .setValue(POWERED, false));
-    }
-
-    @Override
-    protected MapCodec<? extends WrenchableDirectionalBlock> codec() {
-        return CODEC;
     }
 
     @Override
@@ -82,13 +76,13 @@ public class WorkWarehouseBlock extends WrenchableDirectionalBlock
     }
 
     @Override
-    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
-                                               Player player, BlockHitResult hitResult) {
+    public InteractionResult use(BlockState state, Level level, BlockPos pos,
+                                 Player player, InteractionHand hand, BlockHitResult hitResult) {
         if (AllItems.WRENCH.isIn(player.getMainHandItem())) return InteractionResult.PASS;
         if (level.isClientSide()) return InteractionResult.SUCCESS;
         if (!(level.getBlockEntity(pos) instanceof WorkWarehouseBlockEntity be))
             return InteractionResult.PASS;
-        PacketDistributor.sendToPlayer((ServerPlayer) player,
+        NetworkDistributor.sendToPlayer((ServerPlayer) player,
                 new OpenWorkWarehouseGuiPacket(pos, be.getAddress(), be.isWorking()));
         return InteractionResult.SUCCESS;
     }
@@ -109,7 +103,8 @@ public class WorkWarehouseBlock extends WrenchableDirectionalBlock
     }
 
     @Override
-    protected boolean isPathfindable(BlockState state, PathComputationType pathComputationType) {
+    public boolean isPathfindable(BlockState state, net.minecraft.world.level.BlockGetter level,
+                                  BlockPos pos, PathComputationType pathComputationType) {
         return false;
     }
 

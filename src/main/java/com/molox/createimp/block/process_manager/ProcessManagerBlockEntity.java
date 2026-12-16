@@ -6,7 +6,7 @@ import com.molox.createimp.block.work_warehouse.WorkWarehouseTemplateSnapshot;
 import com.simibubi.create.content.logistics.packagerLink.LogisticallyLinkedBehaviour;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
-import net.createmod.catnip.codecs.CatnipCodecUtils;
+import com.molox.createimp.util.CodecUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -106,19 +106,25 @@ public class ProcessManagerBlockEntity extends SmartBlockEntity {
     }
 
     @Override
-    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
+    protected void read(CompoundTag tag, boolean clientPacket) {
+        HolderLookup.Provider registries = registryProvider();
+        super.read(tag, clientPacket);
         historyEntries.clear();
         historyEntries.addAll(tag.contains("HistoryEntries")
-                ? CatnipCodecUtils.decode(ProcessManagerHistoryEntry.CODEC.listOf(), registries,
+                ? CodecUtils.decode(ProcessManagerHistoryEntry.CODEC.listOf(), registries,
                 tag.get("HistoryEntries")).orElse(List.of())
                 : List.of());
     }
 
     @Override
-    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
-        CatnipCodecUtils.encode(ProcessManagerHistoryEntry.CODEC.listOf(), registries, historyEntries)
+    protected void write(CompoundTag tag, boolean clientPacket) {
+        HolderLookup.Provider registries = registryProvider();
+        super.write(tag, clientPacket);
+        CodecUtils.encode(ProcessManagerHistoryEntry.CODEC.listOf(), registries, historyEntries)
                 .ifPresent(encoded -> tag.put("HistoryEntries", encoded));
+    }
+
+    private HolderLookup.Provider registryProvider() {
+        return level != null ? level.registryAccess() : net.minecraft.core.RegistryAccess.EMPTY;
     }
 }

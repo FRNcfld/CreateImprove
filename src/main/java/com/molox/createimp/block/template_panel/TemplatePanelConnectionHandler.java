@@ -1,5 +1,7 @@
 package com.molox.createimp.block.template_panel;
 
+import com.molox.createimp.network.NetworkDistributor;
+
 import com.molox.createimp.CreateImp;
 import com.molox.createimp.network.TemplatePanelConnectionPacket;
 import com.molox.createimp.registry.ModItems;
@@ -19,7 +21,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Position;
 import net.minecraft.core.Vec3i;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import com.molox.createimp.network.CustomPacketPayload;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
@@ -67,7 +69,7 @@ public class TemplatePanelConnectionHandler {
         }
         ItemStack filterFrom = panel.getFilter();
         ItemStack filterTo = at.getFilter();
-        CatnipServices.NETWORK.sendToServer((CustomPacketPayload) new TemplatePanelConnectionPacket(panel.getPanelPosition(), connectingFrom, false));
+        NetworkDistributor.sendToServer(new TemplatePanelConnectionPacket(panel.getPanelPosition(), connectingFrom, false));
         player.displayClientMessage(CreateLang.translate("factory_panel.panels_connected",
                 filterFrom.getHoverName().getString(), filterTo.getHoverName().getString()).style(ChatFormatting.GREEN).component(), true);
         connectingFrom = null;
@@ -230,7 +232,7 @@ public class TemplatePanelConnectionHandler {
                 validRelocationTarget = null;
             }
             if (validRelocationTarget != null) {
-                CatnipServices.NETWORK.sendToServer((CustomPacketPayload) new TemplatePanelConnectionPacket(validRelocationTarget, connectingFrom, true));
+                NetworkDistributor.sendToServer(new TemplatePanelConnectionPacket(validRelocationTarget, connectingFrom, true));
             }
             connectingFrom = null;
             connectingFromBox = null;
@@ -261,7 +263,7 @@ public class TemplatePanelConnectionHandler {
                     return;
                 }
                 TemplatePanelPosition fromPos = new TemplatePanelPosition(bhr.getBlockPos(), TemplatePanelBlock.PanelSlot.valueOf(targetSlot.name()));
-                CatnipServices.NETWORK.sendToServer((CustomPacketPayload) new TemplatePanelConnectionPacket(fromPos, connectingFrom, false));
+                NetworkDistributor.sendToServer(new TemplatePanelConnectionPacket(fromPos, connectingFrom, false));
                 mc.player.displayClientMessage(CreateLang.translate("factory_panel.link_connected", fpbe.getBlockState().getBlock().getName()).style(ChatFormatting.GREEN).component(), true);
                 connectingFrom = null;
                 connectingFromBox = null;

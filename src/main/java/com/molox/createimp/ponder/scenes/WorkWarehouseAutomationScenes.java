@@ -52,7 +52,7 @@ public class WorkWarehouseAutomationScenes {
         scene.idle(30);
 
         // ---- Teach connecting the Work Warehouse to the logistics network, same lesson as the Stock Link intro ----
-        ItemStack workWarehouseItem = ModItems.WORK_WAREHOUSE.toStack();
+        ItemStack workWarehouseItem = ModItems.WORK_WAREHOUSE.get().getDefaultInstance();
         scene.overlay().showControls(util.vector().topOf(vaultLinkPos), Pointing.DOWN, 50)
                 .rightClick().withItem(workWarehouseItem);
         scene.idle(5);

@@ -22,7 +22,7 @@ import com.simibubi.create.foundation.blockEntity.behaviour.inventory.CapManipul
 import com.simibubi.create.foundation.blockEntity.behaviour.inventory.InvManipulationBehaviour;
 import com.simibubi.create.foundation.item.ItemHelper;
 import com.simibubi.create.foundation.utility.CreateLang;
-import net.createmod.catnip.codecs.CatnipCodecUtils;
+import com.molox.createimp.util.CodecUtils;
 import net.createmod.catnip.lang.LangBuilder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -39,7 +39,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.items.ItemHandlerHelper;
 import net.minecraftforge.items.ItemStackHandler;
-import net.neoforged.neoforge.network.PacketDistributor;
+import com.molox.createimp.network.NetworkDistributor;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -448,7 +448,7 @@ public class WorkWarehouseBlockEntity extends SmartBlockEntity implements IHaveG
      */
     private static long estimateEncodedBytes(HolderLookup.Provider registries,
                                              WorkWarehouseTemplateSnapshot.LogEntry entry) {
-        return CatnipCodecUtils.encode(WorkWarehouseTemplateSnapshot.LogEntry.CODEC, registries, entry)
+        return CodecUtils.encode(WorkWarehouseTemplateSnapshot.LogEntry.CODEC, registries, entry)
                 .map(WorkWarehouseBlockEntity::rawTagByteSize)
                 .orElse(0L);
     }
@@ -676,7 +676,7 @@ public class WorkWarehouseBlockEntity extends SmartBlockEntity implements IHaveG
         setWorking(true);
         if (level instanceof ServerLevel serverLevel) {
             Vec3 center = Vec3.atCenterOf(worldPosition);
-            PacketDistributor.sendToPlayersNear(serverLevel, null, center.x, center.y, center.z, 32.0,
+            NetworkDistributor.sendToPlayersNear(serverLevel, null, center.x, center.y, center.z, 32.0,
                     new WorkWarehouseActivateEffectPacket(worldPosition));
         }
     }
@@ -1202,13 +1202,13 @@ public class WorkWarehouseBlockEntity extends SmartBlockEntity implements IHaveG
         }
         if (newStage == WorkStage.PRODUCTION && level instanceof ServerLevel serverLevel) {
             Vec3 center = Vec3.atCenterOf(worldPosition);
-            PacketDistributor.sendToPlayersNear(serverLevel, null, center.x, center.y, center.z, 32.0,
+            NetworkDistributor.sendToPlayersNear(serverLevel, null, center.x, center.y, center.z, 32.0,
                     new WorkWarehouseMaterialsReadyEffectPacket(worldPosition));
             beginProductionStage();
         }
         if (newStage == WorkStage.IDLE && level instanceof ServerLevel serverLevel) {
             Vec3 center = Vec3.atCenterOf(worldPosition);
-            PacketDistributor.sendToPlayersNear(serverLevel, null, center.x, center.y, center.z, 32.0,
+            NetworkDistributor.sendToPlayersNear(serverLevel, null, center.x, center.y, center.z, 32.0,
                     new WorkWarehouseMaterialsReadyEffectPacket(worldPosition));
         }
     }
@@ -2268,25 +2268,26 @@ public class WorkWarehouseBlockEntity extends SmartBlockEntity implements IHaveG
     }
 
     @Override
-    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
+    protected void read(CompoundTag tag, boolean clientPacket) {
+        HolderLookup.Provider registries = registryProvider();
+        super.read(tag, clientPacket);
         address = tag.getString("Address");
         targetAddress = tag.getString("TargetAddress");
         requestedProduct = tag.contains("RequestedProduct")
-                ? CatnipCodecUtils.decode(com.molox.createimp.util.StackCodec.CODEC, registries, tag.get("RequestedProduct")).orElse(ItemStack.EMPTY)
+                ? CodecUtils.decode(com.molox.createimp.util.StackCodec.CODEC, registries, tag.get("RequestedProduct")).orElse(ItemStack.EMPTY)
                 : ItemStack.EMPTY;
         requestedAmount = tag.getInt("RequestedAmount");
         activationGameTime = tag.getLong("ActivationGameTime");
         latestLogKey = tag.getString("LatestLogKey");
         latestLogArgs = new ArrayList<>(tag.contains("LatestLogArgs")
-                ? CatnipCodecUtils.decode(WorkWarehouseTemplateSnapshot.LogArg.CODEC.listOf(), registries,
+                ? CodecUtils.decode(WorkWarehouseTemplateSnapshot.LogArg.CODEC.listOf(), registries,
                 tag.get("LatestLogArgs")).orElse(List.of())
                 : List.of());
         latestLogCategory = parseLogCategory(tag.getString("LatestLogCategory"));
         latestLogElapsedTicks = tag.getLong("LatestLogElapsedTicks");
         logEntries.clear();
         logEntries.addAll(tag.contains("LogEntries")
-                ? CatnipCodecUtils.decode(WorkWarehouseTemplateSnapshot.LogEntry.CODEC.listOf(), registries,
+                ? CodecUtils.decode(WorkWarehouseTemplateSnapshot.LogEntry.CODEC.listOf(), registries,
                 tag.get("LogEntries")).orElse(List.of())
                 : List.of());
         logTruncated = tag.getBoolean("LogTruncated");
@@ -2299,19 +2300,19 @@ public class WorkWarehouseBlockEntity extends SmartBlockEntity implements IHaveG
                 : WorkStage.IDLE;
         productionComplete = tag.getBoolean("ProductionComplete");
         if (!clientPacket && tag.contains("Storage", Tag.TAG_COMPOUND)) {
-            storage.deserializeNBT(registries, tag.getCompound("Storage"));
+            storage.deserializeNBT(tag.getCompound("Storage"));
         }
         if (!clientPacket) {
             templateSnapshot = new ArrayList<>(tag.contains("TemplateSnapshot")
-                    ? CatnipCodecUtils.decode(WorkWarehouseTemplateSnapshot.PanelSnapshot.CODEC.listOf(), registries,
+                    ? CodecUtils.decode(WorkWarehouseTemplateSnapshot.PanelSnapshot.CODEC.listOf(), registries,
                     tag.get("TemplateSnapshot")).orElse(List.of())
                     : List.of());
             demandList = new ArrayList<>(tag.contains("DemandList")
-                    ? CatnipCodecUtils.decode(WorkWarehouseTemplateSnapshot.DemandEntry.CODEC.listOf(), registries,
+                    ? CodecUtils.decode(WorkWarehouseTemplateSnapshot.DemandEntry.CODEC.listOf(), registries,
                     tag.get("DemandList")).orElse(List.of())
                     : List.of());
             inTransitList = new ArrayList<>(tag.contains("InTransitList")
-                    ? CatnipCodecUtils.decode(WorkWarehouseTemplateSnapshot.InTransitEntry.CODEC.listOf(), registries,
+                    ? CodecUtils.decode(WorkWarehouseTemplateSnapshot.InTransitEntry.CODEC.listOf(), registries,
                     tag.get("InTransitList")).orElse(List.of())
                     : List.of());
             finalDemandRegistered = tag.getBoolean("FinalDemandRegistered");
@@ -2345,27 +2346,28 @@ public class WorkWarehouseBlockEntity extends SmartBlockEntity implements IHaveG
     }
 
     @Override
-    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    protected void write(CompoundTag tag, boolean clientPacket) {
+        HolderLookup.Provider registries = registryProvider();
+        super.write(tag, clientPacket);
         tag.putString("Address", address);
         tag.putString("TargetAddress", targetAddress);
-        CatnipCodecUtils.encode(com.molox.createimp.util.StackCodec.CODEC, registries, requestedProduct)
+        CodecUtils.encode(com.molox.createimp.util.StackCodec.CODEC, registries, requestedProduct)
                 .ifPresent(encoded -> tag.put("RequestedProduct", encoded));
         tag.putInt("RequestedAmount", requestedAmount);
         tag.putLong("ActivationGameTime", activationGameTime);
         tag.putString("LatestLogKey", latestLogKey);
-        CatnipCodecUtils.encode(WorkWarehouseTemplateSnapshot.LogArg.CODEC.listOf(), registries, latestLogArgs)
+        CodecUtils.encode(WorkWarehouseTemplateSnapshot.LogArg.CODEC.listOf(), registries, latestLogArgs)
                 .ifPresent(encoded -> tag.put("LatestLogArgs", encoded));
         tag.putString("LatestLogCategory", latestLogCategory.name());
         tag.putLong("LatestLogElapsedTicks", latestLogElapsedTicks);
-        CatnipCodecUtils.encode(WorkWarehouseTemplateSnapshot.LogEntry.CODEC.listOf(), registries, logEntries)
+        CodecUtils.encode(WorkWarehouseTemplateSnapshot.LogEntry.CODEC.listOf(), registries, logEntries)
                 .ifPresent(encoded -> tag.put("LogEntries", encoded));
         tag.putBoolean("LogTruncated", logTruncated);
         tag.putString("Stage", stage.name());
         tag.putBoolean("ProductionComplete", productionComplete);
         if (!clientPacket) {
-            tag.put("Storage", storage.serializeNBT(registries));
-            var templateSnapshotEncoded = CatnipCodecUtils.encode(
+            tag.put("Storage", storage.serializeNBT());
+            var templateSnapshotEncoded = CodecUtils.encode(
                     WorkWarehouseTemplateSnapshot.PanelSnapshot.CODEC.listOf(), registries, templateSnapshot);
             if (templateSnapshotEncoded.isPresent()) {
                 tag.put("TemplateSnapshot", templateSnapshotEncoded.get());
@@ -2389,13 +2391,13 @@ public class WorkWarehouseBlockEntity extends SmartBlockEntity implements IHaveG
                             .append(" state=").append(node.state())
                             .append(" expectedOutputTotal=").append(node.expectedOutputTotal());
                 }
-                CreateImp.LOGGER.warn("[工作仓库][{}] write() 时 TemplateSnapshot 编码失败（CatnipCodecUtils.encode 返回空），"
+                CreateImp.LOGGER.warn("[工作仓库][{}] write() 时 TemplateSnapshot 编码失败（CodecUtils.encode 返回空），"
                                 + "这次存档不会写入 TemplateSnapshot 字段，下次读取会变成空列表！当前列表节点数={}，逐节点内容：{}",
                         worldPosition, templateSnapshot.size(), dump);
             }
-            CatnipCodecUtils.encode(WorkWarehouseTemplateSnapshot.DemandEntry.CODEC.listOf(), registries, demandList)
+            CodecUtils.encode(WorkWarehouseTemplateSnapshot.DemandEntry.CODEC.listOf(), registries, demandList)
                     .ifPresent(encoded -> tag.put("DemandList", encoded));
-            CatnipCodecUtils.encode(WorkWarehouseTemplateSnapshot.InTransitEntry.CODEC.listOf(), registries, inTransitList)
+            CodecUtils.encode(WorkWarehouseTemplateSnapshot.InTransitEntry.CODEC.listOf(), registries, inTransitList)
                     .ifPresent(encoded -> tag.put("InTransitList", encoded));
             tag.putBoolean("FinalDemandRegistered", finalDemandRegistered);
             tag.putIntArray("ProducerCompletionAnnounced",
@@ -2408,5 +2410,9 @@ public class WorkWarehouseBlockEntity extends SmartBlockEntity implements IHaveG
             tag.putIntArray("PreExistingCreditKeys", creditKeys);
             tag.putIntArray("PreExistingCreditValues", creditValues);
         }
+    }
+
+    private HolderLookup.Provider registryProvider() {
+        return level != null ? level.registryAccess() : net.minecraft.core.RegistryAccess.EMPTY;
     }
 }

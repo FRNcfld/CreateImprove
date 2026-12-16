@@ -3,10 +3,6 @@ package com.molox.createimp.network;
 import com.molox.createimp.CreateImp;
 import com.simibubi.create.content.logistics.BigItemStack;
 import net.minecraft.core.UUIDUtil;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 
 import java.util.List;
@@ -32,7 +28,7 @@ public record OpenTemplateMaterialsGuiPacket(CompletionState completionState,
     public record RequestContext(List<BigItemStack> itemsToOrder) {
         public static final StreamCodec<RegistryFriendlyByteBuf, RequestContext> STREAM_CODEC =
                 StreamCodec.composite(
-                        BigItemStack.STREAM_CODEC.apply(ByteBufCodecs.list()), RequestContext::itemsToOrder,
+                        StreamCodecs.BIG_ITEM_STACK.apply(ByteBufCodecs.list()), RequestContext::itemsToOrder,
                         RequestContext::new
                 );
     }
@@ -59,9 +55,9 @@ public record OpenTemplateMaterialsGuiPacket(CompletionState completionState,
     public static final StreamCodec<RegistryFriendlyByteBuf, OpenTemplateMaterialsGuiPacket> STREAM_CODEC =
             StreamCodec.composite(
                     CompletionState.STREAM_CODEC, OpenTemplateMaterialsGuiPacket::completionState,
-                    BigItemStack.STREAM_CODEC.apply(ByteBufCodecs.list()), OpenTemplateMaterialsGuiPacket::missing,
-                    BigItemStack.STREAM_CODEC.apply(ByteBufCodecs.list()), OpenTemplateMaterialsGuiPacket::usedFromStock,
-                    UUIDUtil.STREAM_CODEC, OpenTemplateMaterialsGuiPacket::freqId,
+                    StreamCodecs.BIG_ITEM_STACK.apply(ByteBufCodecs.list()), OpenTemplateMaterialsGuiPacket::missing,
+                    StreamCodecs.BIG_ITEM_STACK.apply(ByteBufCodecs.list()), OpenTemplateMaterialsGuiPacket::usedFromStock,
+                    StreamCodecs.UUID, OpenTemplateMaterialsGuiPacket::freqId,
                     ByteBufCodecs.VAR_INT, OpenTemplateMaterialsGuiPacket::templateCount,
                     RequestContext.STREAM_CODEC, OpenTemplateMaterialsGuiPacket::requestContext,
                     OpenTemplateMaterialsGuiPacket::new

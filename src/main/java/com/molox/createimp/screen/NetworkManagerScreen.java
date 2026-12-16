@@ -1,4 +1,5 @@
 package com.molox.createimp.screen;
+
 import com.molox.createimp.item.ItemData;
 
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -24,7 +25,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.network.PacketDistributor;
+import com.molox.createimp.network.NetworkDistributor;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -102,7 +103,7 @@ public class NetworkManagerScreen extends AbstractSimiScreen {
         if (mc.player != null) {
             ItemStack stack = mc.player.getItemInHand(packet.hand());
             if (ItemData.hasSelectedState(stack)) {
-                PacketDistributor.sendToServer(
+                NetworkDistributor.sendToServer(
                         new com.molox.createimp.network.ClearNetworkSelectionPacket(packet.hand()));
             }
         }
@@ -178,7 +179,7 @@ public class NetworkManagerScreen extends AbstractSimiScreen {
         String current = searchBox.getValue();
         if (!current.equals(lastSyncedSearch)) {
             lastSyncedSearch = current;
-            PacketDistributor.sendToServer(new SaveNetworkManagerSearchPacket(hand, current));
+            NetworkDistributor.sendToServer(new SaveNetworkManagerSearchPacket(hand, current));
         }
     }
 
@@ -189,13 +190,13 @@ public class NetworkManagerScreen extends AbstractSimiScreen {
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollY) {
         if (getMaxScroll() > 0) {
             float newTarget = scroll.getChaseTarget() - (float) scrollY * ENTRY_STEP;
             newTarget = Mth.clamp(newTarget, 0, getMaxScroll());
             scroll.chase(newTarget, 0.4, LerpedFloat.Chaser.EXP);
         }
-        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+        return super.mouseScrolled(mouseX, mouseY, scrollY);
     }
 
     private void playClickSound() {
@@ -206,7 +207,7 @@ public class NetworkManagerScreen extends AbstractSimiScreen {
     }
 
     private void syncToServer() {
-        PacketDistributor.sendToServer(
+        NetworkDistributor.sendToServer(
                 new SaveNetworkManagerDataPacket(hand, labels, false));
     }
 
@@ -214,7 +215,7 @@ public class NetworkManagerScreen extends AbstractSimiScreen {
         if (editingIndex < 0 || editingIndex >= labels.size()) return;
         NetworkLabel label = labels.get(editingIndex);
         syncSearchToServer();
-        PacketDistributor.sendToServer(new com.molox.createimp.network.OpenNetworkManagerEditPacket(
+        NetworkDistributor.sendToServer(new com.molox.createimp.network.OpenNetworkManagerEditPacket(
                 hand, labels, editingIndex, label.icon().copy(), label.name()));
         onClose();
     }
@@ -246,7 +247,7 @@ public class NetworkManagerScreen extends AbstractSimiScreen {
                 setFocused(searchBox);
                 if (!searchBox.getValue().isEmpty()) {
                     searchBox.setHighlightPos(0);
-                    searchBox.moveCursorToEnd(false);
+                    searchBox.moveCursorToEnd();
                 }
                 return true;
             }
@@ -305,7 +306,7 @@ public class NetworkManagerScreen extends AbstractSimiScreen {
 
                     if (relX > 0 && relX <= DELETE_X) {
                         if (label.networkId().isPresent()) {
-                            PacketDistributor.sendToServer(
+                            NetworkDistributor.sendToServer(
                                     new com.molox.createimp.network.SetNetworkSelectionPacket(
                                             hand, label.name(), label.networkId().get()));
                             playClickSound();

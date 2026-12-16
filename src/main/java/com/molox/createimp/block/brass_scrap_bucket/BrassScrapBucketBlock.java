@@ -1,6 +1,9 @@
 package com.molox.createimp.block.brass_scrap_bucket;
 
-import com.mojang.serialization.MapCodec;
+import net.minecraftforge.network.NetworkHooks;
+
+import com.molox.createimp.network.StreamCodecs;
+
 import com.molox.createimp.registry.ModBlockEntityTypes;
 import com.molox.createimp.registry.ModMenuTypes;
 import com.molox.createimp.screen.BrassScrapBucketMenu;
@@ -12,7 +15,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -36,15 +38,9 @@ import java.util.List;
 
 public class BrassScrapBucketBlock extends BaseEntityBlock implements IWrenchable {
 
-    public static final MapCodec<BrassScrapBucketBlock> CODEC = simpleCodec(BrassScrapBucketBlock::new);
 
     public BrassScrapBucketBlock(Properties properties) {
         super(properties);
-    }
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
     }
 
     @Override
@@ -67,7 +63,7 @@ public class BrassScrapBucketBlock extends BaseEntityBlock implements IWrenchabl
     }
 
     @Override
-    protected RenderShape getRenderShape(BlockState state) {
+    public RenderShape getRenderShape(BlockState state) {
         return RenderShape.MODEL;
     }
 
@@ -85,7 +81,7 @@ public class BrassScrapBucketBlock extends BaseEntityBlock implements IWrenchabl
     }
 
     @Override
-    protected void neighborChanged(BlockState state, Level level, BlockPos pos,
+    public void neighborChanged(BlockState state, Level level, BlockPos pos,
                                    Block block, BlockPos fromPos, boolean isMoving) {
         super.neighborChanged(state, level, pos, block, fromPos, isMoving);
         if (level.isClientSide()) return;
@@ -109,27 +105,18 @@ public class BrassScrapBucketBlock extends BaseEntityBlock implements IWrenchabl
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level,
-                                              BlockPos pos, Player player, InteractionHand hand,
-                                              BlockHitResult hit) {
+    public InteractionResult use(BlockState state, Level level, BlockPos pos,
+                                 Player player, InteractionHand hand, BlockHitResult hit) {
         if (!(level.getBlockEntity(pos) instanceof BrassScrapBucketBlockEntity be))
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            return InteractionResult.PASS;
 
         FilteringBehaviour filtering = be.filtering;
         if (filtering != null && filtering.getSlotPositioning().testHit(level, pos, state, hit.getLocation())) {
-            if (level.isClientSide()) return ItemInteractionResult.SUCCESS;
+            if (level.isClientSide()) return InteractionResult.SUCCESS;
             filtering.onShortInteract(player, hand, hit.getDirection(), hit);
-            return ItemInteractionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
-
-        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-    }
-
-    @Override
-    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
-                                               Player player, BlockHitResult hitResult) {
         if (level.isClientSide()) return InteractionResult.SUCCESS;
-        if (!(level.getBlockEntity(pos) instanceof BrassScrapBucketBlockEntity be)) return InteractionResult.PASS;
 
         if (player.isShiftKeyDown()) {
             if (be.getProducedCount() <= 0) return InteractionResult.PASS;
@@ -176,7 +163,7 @@ public class BrassScrapBucketBlock extends BaseEntityBlock implements IWrenchabl
         final boolean fKeepInStacks = be.keepInStacks;
         final ItemStack fFilterIcon = be.filterIcon.copy();
 
-        ((ServerPlayer) player).openMenu(new MenuProvider() {
+        NetworkHooks.openScreen((ServerPlayer) player, new MenuProvider() {
             @Override
             public Component getDisplayName() {
                 return Component.translatable("block.createimp.brass_scrap_bucket");
@@ -190,7 +177,7 @@ public class BrassScrapBucketBlock extends BaseEntityBlock implements IWrenchabl
                         fFilterIcon);
             }
         }, buf -> {
-            BlockPos.STREAM_CODEC.encode(buf, pos);
+            StreamCodecs.BLOCK_POS.encode(buf, pos);
             buf.writeInt(fAttachType);
             buf.writeInt(fKeepAmount);
             buf.writeBoolean(fKeepInStacks);
@@ -198,7 +185,7 @@ public class BrassScrapBucketBlock extends BaseEntityBlock implements IWrenchabl
             buf.writeInt(fMaxStacks);
             buf.writeInt(fCurrentAmount);
             buf.writeInt(fCurrentStacks);
-            ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, fFilterIcon);
+            StreamCodecs.OPTIONAL_ITEM_STACK.encode(buf, fFilterIcon);
         });
 
         return InteractionResult.SUCCESS;

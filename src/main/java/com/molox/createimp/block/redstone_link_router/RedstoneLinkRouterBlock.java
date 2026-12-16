@@ -1,6 +1,7 @@
 package com.molox.createimp.block.redstone_link_router;
 
-import com.mojang.serialization.MapCodec;
+import net.minecraft.world.InteractionHand;
+
 import com.molox.createimp.network.OpenRedstoneLinkRouterGuiPacket;
 import com.molox.createimp.registry.ModBlockEntityTypes;
 import com.simibubi.create.AllItems;
@@ -27,7 +28,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.network.PacketDistributor;
+import com.molox.createimp.network.NetworkDistributor;
 
 import java.util.EnumMap;
 import java.util.Map;
@@ -35,8 +36,6 @@ import java.util.Map;
 public class RedstoneLinkRouterBlock extends Block
         implements IWrenchable, IBE<RedstoneLinkRouterBlockEntity> {
 
-    public static final MapCodec<RedstoneLinkRouterBlock> CODEC =
-            simpleCodec(RedstoneLinkRouterBlock::new);
 
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
 
@@ -74,11 +73,6 @@ public class RedstoneLinkRouterBlock extends Block
     }
 
     @Override
-    protected MapCodec<? extends Block> codec() {
-        return CODEC;
-    }
-
-    @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
         builder.add(FACING);
@@ -90,17 +84,17 @@ public class RedstoneLinkRouterBlock extends Block
     }
 
     @Override
-    protected BlockState rotate(BlockState state, Rotation rotation) {
+    public BlockState rotate(BlockState state, Rotation rotation) {
         return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
     }
 
     @Override
-    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return SHAPES.get(state.getValue(FACING));
     }
 
     @Override
-    protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+    public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return COLLISION_SHAPES.get(state.getValue(FACING));
     }
 
@@ -110,16 +104,17 @@ public class RedstoneLinkRouterBlock extends Block
     }
 
     @Override
-    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
-                                               Player player, BlockHitResult hitResult) {
+    public InteractionResult use(BlockState state, Level level, BlockPos pos,
+                                 Player player, InteractionHand hand, BlockHitResult hitResult) {
         if (AllItems.WRENCH.isIn(player.getMainHandItem())) return InteractionResult.PASS;
         if (level.isClientSide()) return InteractionResult.SUCCESS;
-        PacketDistributor.sendToPlayer((ServerPlayer) player, new OpenRedstoneLinkRouterGuiPacket(pos));
+        NetworkDistributor.sendToPlayer((ServerPlayer) player, new OpenRedstoneLinkRouterGuiPacket(pos));
         return InteractionResult.SUCCESS;
     }
 
     @Override
-    protected boolean isPathfindable(BlockState state, PathComputationType pathComputationType) {
+    public boolean isPathfindable(BlockState state, net.minecraft.world.level.BlockGetter level,
+                                  BlockPos pos, PathComputationType pathComputationType) {
         return false;
     }
 

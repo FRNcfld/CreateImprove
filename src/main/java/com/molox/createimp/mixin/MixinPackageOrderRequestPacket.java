@@ -36,7 +36,7 @@ public abstract class MixinPackageOrderRequestPacket {
     @Shadow
     private boolean encodeRequester;
 
-    @Inject(method = "applySettings", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "applySettings(Lnet/minecraft/server/level/ServerPlayer;Lcom/simibubi/create/content/logistics/stockTicker/StockTickerBlockEntity;)V", at = @At("HEAD"), cancellable = true)
     private void createimp$handleTemplateOrderForRequester(ServerPlayer player, StockTickerBlockEntity be, CallbackInfo ci) {
         if (!this.encodeRequester) {
             return;

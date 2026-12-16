@@ -3,14 +3,10 @@ package com.molox.createimp.network;
 import com.molox.createimp.CreateImp;
 import com.molox.createimp.block.work_warehouse.WorkWarehouseBlockEntity;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /**
  * 进程面板详情界面里，玩家二次确认"中断请求"按钮后，客户端发给服务端

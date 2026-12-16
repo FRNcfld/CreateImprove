@@ -3,13 +3,9 @@ package com.molox.createimp.network;
 import com.molox.createimp.CreateImp;
 import com.molox.createimp.item.LinkedControllerTextFrequencies;
 import com.simibubi.create.content.redstone.link.controller.LinkedControllerMenu;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /** Only the server's currently open controller menu and held stack may be edited. */
 public record SaveLinkedControllerTextPacket(int containerId, int button, String text, boolean delete)

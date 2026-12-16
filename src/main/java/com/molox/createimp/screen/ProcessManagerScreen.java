@@ -304,14 +304,14 @@ public class ProcessManagerScreen extends AbstractSimiScreen {
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollY) {
         int max = getMaxScroll();
         if (max > 0) {
             float newTarget = scroll.getChaseTarget() - (float) scrollY * PROGRESS_SCROLL_STEP;
             newTarget = Mth.clamp(newTarget, 0, max);
             scroll.chase(newTarget, SCROLL_CHASE_SPEED, LerpedFloat.Chaser.EXP);
         }
-        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+        return super.mouseScrolled(mouseX, mouseY, scrollY);
     }
 
     @Override

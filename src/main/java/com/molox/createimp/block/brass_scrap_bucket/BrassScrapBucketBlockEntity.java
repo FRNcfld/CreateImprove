@@ -1,4 +1,5 @@
 package com.molox.createimp.block.brass_scrap_bucket;
+
 import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.common.capabilities.Capability;
 
@@ -197,9 +198,9 @@ public class BrassScrapBucketBlockEntity extends SmartBlockEntity {
         }
         net.minecraft.world.level.block.entity.BlockEntity be = level.getBlockEntity(above);
         if (be == null) return ATTACH_NONE;
-        if (level.getCapability(ForgeCapabilities.ITEM_HANDLER, above, Direction.DOWN).resolve().orElse(null) != null)
+        if (com.molox.createimp.util.CapabilityHelper.get(level, above, ForgeCapabilities.ITEM_HANDLER, Direction.DOWN) != null)
             return ATTACH_ITEM;
-        if (level.getCapability(ForgeCapabilities.FLUID_HANDLER, above, Direction.DOWN).resolve().orElse(null) != null)
+        if (com.molox.createimp.util.CapabilityHelper.get(level, above, ForgeCapabilities.FLUID_HANDLER, Direction.DOWN) != null)
             return ATTACH_FLUID;
         return ATTACH_NONE;
     }
@@ -207,7 +208,7 @@ public class BrassScrapBucketBlockEntity extends SmartBlockEntity {
     public int getAboveMaxItems() {
         if (level == null) return 0;
         BlockPos above = worldPosition.above();
-        IItemHandler handler = level.getCapability(ForgeCapabilities.ITEM_HANDLER, above, Direction.DOWN).resolve().orElse(null);
+        IItemHandler handler = com.molox.createimp.util.CapabilityHelper.get(level, above, ForgeCapabilities.ITEM_HANDLER, Direction.DOWN);
         if (handler == null) return 0;
         int total = 0;
         for (int i = 0; i < handler.getSlots(); i++) {
@@ -219,7 +220,7 @@ public class BrassScrapBucketBlockEntity extends SmartBlockEntity {
     public int getAboveMaxStacks() {
         if (level == null) return 0;
         BlockPos above = worldPosition.above();
-        IItemHandler handler = level.getCapability(ForgeCapabilities.ITEM_HANDLER, above, Direction.DOWN).resolve().orElse(null);
+        IItemHandler handler = com.molox.createimp.util.CapabilityHelper.get(level, above, ForgeCapabilities.ITEM_HANDLER, Direction.DOWN);
         if (handler == null) return 0;
         return handler.getSlots();
     }
@@ -227,7 +228,7 @@ public class BrassScrapBucketBlockEntity extends SmartBlockEntity {
     public int getAboveMaxFluids() {
         if (level == null) return 0;
         BlockPos above = worldPosition.above();
-        IFluidHandler handler = level.getCapability(ForgeCapabilities.FLUID_HANDLER, above, Direction.DOWN).resolve().orElse(null);
+        IFluidHandler handler = com.molox.createimp.util.CapabilityHelper.get(level, above, ForgeCapabilities.FLUID_HANDLER, Direction.DOWN);
         if (handler == null) return 0;
         int total = 0;
         for (int i = 0; i < handler.getTanks(); i++) {
@@ -239,7 +240,7 @@ public class BrassScrapBucketBlockEntity extends SmartBlockEntity {
     public int getAboveCurrentItems() {
         if (level == null) return 0;
         BlockPos above = worldPosition.above();
-        IItemHandler handler = level.getCapability(ForgeCapabilities.ITEM_HANDLER, above, Direction.DOWN).resolve().orElse(null);
+        IItemHandler handler = com.molox.createimp.util.CapabilityHelper.get(level, above, ForgeCapabilities.ITEM_HANDLER, Direction.DOWN);
         if (handler == null) return 0;
         int total = 0;
         for (int i = 0; i < handler.getSlots(); i++) {
@@ -251,7 +252,7 @@ public class BrassScrapBucketBlockEntity extends SmartBlockEntity {
     public int getAboveCurrentStacks() {
         if (level == null) return 0;
         BlockPos above = worldPosition.above();
-        IItemHandler handler = level.getCapability(ForgeCapabilities.ITEM_HANDLER, above, Direction.DOWN).resolve().orElse(null);
+        IItemHandler handler = com.molox.createimp.util.CapabilityHelper.get(level, above, ForgeCapabilities.ITEM_HANDLER, Direction.DOWN);
         if (handler == null) return 0;
         int occupied = 0;
         for (int i = 0; i < handler.getSlots(); i++) {
@@ -264,7 +265,7 @@ public class BrassScrapBucketBlockEntity extends SmartBlockEntity {
     public int getAboveCurrentFluids() {
         if (level == null) return 0;
         BlockPos above = worldPosition.above();
-        IFluidHandler handler = level.getCapability(ForgeCapabilities.FLUID_HANDLER, above, Direction.DOWN).resolve().orElse(null);
+        IFluidHandler handler = com.molox.createimp.util.CapabilityHelper.get(level, above, ForgeCapabilities.FLUID_HANDLER, Direction.DOWN);
         if (handler == null) return 0;
         int total = 0;
         for (int i = 0; i < handler.getTanks(); i++) {
@@ -277,7 +278,7 @@ public class BrassScrapBucketBlockEntity extends SmartBlockEntity {
     private int getAboveCurrentFluidsMb() {
         if (level == null) return 0;
         BlockPos above = worldPosition.above();
-        IFluidHandler handler = level.getCapability(ForgeCapabilities.FLUID_HANDLER, above, Direction.DOWN).resolve().orElse(null);
+        IFluidHandler handler = com.molox.createimp.util.CapabilityHelper.get(level, above, ForgeCapabilities.FLUID_HANDLER, Direction.DOWN);
         if (handler == null) return 0;
         int total = 0;
         for (int i = 0; i < handler.getTanks(); i++) {
@@ -290,7 +291,7 @@ public class BrassScrapBucketBlockEntity extends SmartBlockEntity {
         if (level == null) return 0;
         if (filterIcon.isEmpty()) return getAboveCurrentItems();
         BlockPos above = worldPosition.above();
-        IItemHandler handler = level.getCapability(ForgeCapabilities.ITEM_HANDLER, above, Direction.DOWN).resolve().orElse(null);
+        IItemHandler handler = com.molox.createimp.util.CapabilityHelper.get(level, above, ForgeCapabilities.ITEM_HANDLER, Direction.DOWN);
         if (handler == null) return 0;
         FilterItemStack fis = FilterItemStack.of(filterIcon);
         int total = 0;
@@ -307,7 +308,7 @@ public class BrassScrapBucketBlockEntity extends SmartBlockEntity {
         if (level == null) return 0;
         if (filterIcon.isEmpty()) return getAboveCurrentStacks();
         BlockPos above = worldPosition.above();
-        IItemHandler handler = level.getCapability(ForgeCapabilities.ITEM_HANDLER, above, Direction.DOWN).resolve().orElse(null);
+        IItemHandler handler = com.molox.createimp.util.CapabilityHelper.get(level, above, ForgeCapabilities.ITEM_HANDLER, Direction.DOWN);
         if (handler == null) return 0;
         FilterItemStack fis = FilterItemStack.of(filterIcon);
         int occupied = 0;
@@ -325,7 +326,7 @@ public class BrassScrapBucketBlockEntity extends SmartBlockEntity {
         if (level == null) return 0;
         if (filterIcon.isEmpty()) return getAboveCurrentFluids();
         BlockPos above = worldPosition.above();
-        IFluidHandler handler = level.getCapability(ForgeCapabilities.FLUID_HANDLER, above, Direction.DOWN).resolve().orElse(null);
+        IFluidHandler handler = com.molox.createimp.util.CapabilityHelper.get(level, above, ForgeCapabilities.FLUID_HANDLER, Direction.DOWN);
         if (handler == null) return 0;
         FilterItemStack fis = FilterItemStack.of(filterIcon);
         int total = 0;
@@ -343,7 +344,7 @@ public class BrassScrapBucketBlockEntity extends SmartBlockEntity {
         if (level == null) return 0;
         if (filterIcon.isEmpty()) return getAboveCurrentFluidsMb();
         BlockPos above = worldPosition.above();
-        IFluidHandler handler = level.getCapability(ForgeCapabilities.FLUID_HANDLER, above, Direction.DOWN).resolve().orElse(null);
+        IFluidHandler handler = com.molox.createimp.util.CapabilityHelper.get(level, above, ForgeCapabilities.FLUID_HANDLER, Direction.DOWN);
         if (handler == null) return 0;
         FilterItemStack fis = FilterItemStack.of(filterIcon);
         int total = 0;
@@ -383,7 +384,7 @@ public class BrassScrapBucketBlockEntity extends SmartBlockEntity {
     private void tickItemDrain(CreateImpConfig config) {
         if (level == null) return;
         BlockPos above = worldPosition.above();
-        IItemHandler handler = level.getCapability(ForgeCapabilities.ITEM_HANDLER, above, Direction.DOWN).resolve().orElse(null);
+        IItemHandler handler = com.molox.createimp.util.CapabilityHelper.get(level, above, ForgeCapabilities.ITEM_HANDLER, Direction.DOWN);
         if (handler == null) return;
 
         FilterItemStack fis = filterIcon.isEmpty() ? null : FilterItemStack.of(filterIcon);
@@ -439,7 +440,7 @@ public class BrassScrapBucketBlockEntity extends SmartBlockEntity {
     private void tickFluidDrain(CreateImpConfig config) {
         if (level == null) return;
         BlockPos above = worldPosition.above();
-        IFluidHandler handler = level.getCapability(ForgeCapabilities.FLUID_HANDLER, above, Direction.DOWN).resolve().orElse(null);
+        IFluidHandler handler = com.molox.createimp.util.CapabilityHelper.get(level, above, ForgeCapabilities.FLUID_HANDLER, Direction.DOWN);
         if (handler == null) return;
 
         FilterItemStack fis = filterIcon.isEmpty() ? null : FilterItemStack.of(filterIcon);
@@ -501,31 +502,37 @@ public class BrassScrapBucketBlockEntity extends SmartBlockEntity {
     }
 
     @Override
-    public void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    protected void write(CompoundTag tag, boolean clientPacket) {
+        super.write(tag, clientPacket);
         tag.putInt("itemFill", itemFill);
         tag.putInt("fluidFill", fluidFill);
         writeConfiguredFill(tag, "configuredItemFill", configuredItemFill);
         writeConfiguredFill(tag, "configuredFluidFill", configuredFluidFill);
         if (!producedStack.isEmpty()) {
-            tag.put("producedStack", producedStack.save(registries, new CompoundTag()));
+            // 1.20.1 的 ItemStack.save 把 Count 写成 byte，经验颗粒/锭可能远超 127，
+            // 因此物品本身按数量 1 保存，真实数量单独存成一个 int。
+            tag.put("producedStack", producedStack.copyWithCount(1).save(new CompoundTag()));
+            tag.putInt("producedStackCount", producedStack.getCount());
         }
         tag.putInt("keepAmount", keepAmount);
         tag.putBoolean("keepInStacks", keepInStacks);
         if (!filterIcon.isEmpty()) {
-            tag.put("filterIcon", filterIcon.save(registries, new CompoundTag()));
+            tag.put("filterIcon", filterIcon.save(new CompoundTag()));
         }
     }
 
     @Override
-    public void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
+    protected void read(CompoundTag tag, boolean clientPacket) {
+        super.read(tag, clientPacket);
         itemFill = tag.getInt("itemFill");
         fluidFill = tag.getInt("fluidFill");
         readConfiguredFill(tag, "configuredItemFill", configuredItemFill);
         readConfiguredFill(tag, "configuredFluidFill", configuredFluidFill);
         if (tag.contains("producedStack")) {
-            producedStack = ItemStack.parseOptional(registries, tag.getCompound("producedStack"));
+            producedStack = ItemStack.of(tag.getCompound("producedStack"));
+            if (!producedStack.isEmpty() && tag.contains("producedStackCount")) {
+                producedStack.setCount(tag.getInt("producedStackCount"));
+            }
         } else if (tag.contains("nuggetCount")) {
             // 旧存档兼容：旧格式只存了经验颗粒数量，按经验颗粒物品重建为 producedStack
             int legacyCount = tag.getInt("nuggetCount");
@@ -538,7 +545,7 @@ public class BrassScrapBucketBlockEntity extends SmartBlockEntity {
         keepAmount = tag.contains("keepAmount") ? tag.getInt("keepAmount") : -1;
         keepInStacks = tag.getBoolean("keepInStacks");
         if (tag.contains("filterIcon")) {
-            filterIcon = ItemStack.parseOptional(registries, tag.getCompound("filterIcon"));
+            filterIcon = ItemStack.of(tag.getCompound("filterIcon"));
         } else {
             filterIcon = ItemStack.EMPTY;
         }

@@ -45,7 +45,7 @@ public class TemplateChainScenes {
         scene.world().showSection(linkS, Direction.DOWN);
         scene.idle(15);
 
-        ItemStack templatePanelItem = ModItems.TEMPLATE_PANEL.toStack();
+        ItemStack templatePanelItem = ModItems.TEMPLATE_PANEL.get().getDefaultInstance();
         scene.overlay().showControls(util.vector().topOf(linkPos), Pointing.DOWN, 50)
                 .rightClick().withItem(templatePanelItem);
         scene.idle(5);

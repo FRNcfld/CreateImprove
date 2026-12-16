@@ -1,12 +1,13 @@
 package com.molox.createimp;
+
 import com.molox.createimp.item.ItemData;
 
 import com.molox.createimp.client.ClientPayloadHandlers;
 import me.shedaniel.autoconfig.AutoConfig;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import com.molox.createimp.network.CustomPacketPayload;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.loading.FMLLoader;
-import net.neoforged.neoforge.network.handling.IPayloadHandler;
+import com.molox.createimp.network.IPayloadHandler;
 import java.util.function.Supplier;
 
 import com.molox.createimp.item.NetworkManagerItem;
@@ -73,8 +74,7 @@ import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
-import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
-import net.neoforged.neoforge.network.registration.PayloadRegistrar;
+import com.molox.createimp.network.PayloadRegistrar;
 import org.slf4j.Logger;
 
 @Mod(CreateImp.MODID)
@@ -93,8 +93,11 @@ public class CreateImp {
         ModConditions.register();
         com.molox.createimp.block.batch_mechanical_crafter.BatchCrafterArmInteraction.register(modEventBus);
         com.molox.createimp.block.batch_repackager.BatchRepackagerArmInteraction.register(modEventBus);
-        modEventBus.addListener(CreateImp::registerPayloads);
+        registerPayloads();
         modEventBus.addListener(CreateImp::commonSetup);
+        if (FMLLoader.getDist() == Dist.CLIENT) {
+            ClientBootstrap.init();
+        }
 
         MinecraftForge.EVENT_BUS.addListener(EventPriority.HIGH, CreateImp::onRightClickBlockServer);
         // 工作仓库的"当前真实加载在世界里的实例"注册表是静态Map，只在方块
@@ -179,180 +182,180 @@ public class CreateImp {
         event.setCancellationResult(InteractionResult.FAIL);
     }
 
-    private static void registerPayloads(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar(MODID);
+    private static void registerPayloads() {
+        PayloadRegistrar registrar = new PayloadRegistrar(MODID);
         registrar.playToServer(
-                SaveBrassScrapBucketConfigPacket.TYPE,
+                SaveBrassScrapBucketConfigPacket.class,
                 SaveBrassScrapBucketConfigPacket.STREAM_CODEC,
                 SaveBrassScrapBucketConfigPacket::handle
         );
         registrar.playToServer(
-                SubmitBrassScrapBucketFilterPacket.TYPE,
+                SubmitBrassScrapBucketFilterPacket.class,
                 SubmitBrassScrapBucketFilterPacket.STREAM_CODEC,
                 SubmitBrassScrapBucketFilterPacket::handle
         );
         registrar.playToClient(
-                UpdateBrassScrapBucketAmountPacket.TYPE,
+                UpdateBrassScrapBucketAmountPacket.class,
                 UpdateBrassScrapBucketAmountPacket.STREAM_CODEC,
                 clientHandler(() -> ClientPayloadHandlers::handle)
         );
         registrar.playToClient(
-                OpenNetworkManagerGuiPacket.TYPE,
+                OpenNetworkManagerGuiPacket.class,
                 OpenNetworkManagerGuiPacket.STREAM_CODEC,
                 clientHandler(() -> ClientPayloadHandlers::handle)
         );
         registrar.playToServer(
-                SaveNetworkManagerDataPacket.TYPE,
+                SaveNetworkManagerDataPacket.class,
                 SaveNetworkManagerDataPacket.STREAM_CODEC,
                 SaveNetworkManagerDataPacket::handle
         );
         registrar.playToServer(
-                OpenNetworkManagerEditorPacket.TYPE,
+                OpenNetworkManagerEditorPacket.class,
                 OpenNetworkManagerEditorPacket.STREAM_CODEC,
                 OpenNetworkManagerEditorPacket::handle
         );
         registrar.playToServer(
-                OpenNetworkManagerEditPacket.TYPE,
+                OpenNetworkManagerEditPacket.class,
                 OpenNetworkManagerEditPacket.STREAM_CODEC,
                 OpenNetworkManagerEditPacket::handle
         );
         registrar.playToServer(
-                SaveNetworkManagerSearchPacket.TYPE,
+                SaveNetworkManagerSearchPacket.class,
                 SaveNetworkManagerSearchPacket.STREAM_CODEC,
                 SaveNetworkManagerSearchPacket::handle
         );
         registrar.playToServer(
-                SetNetworkSelectionPacket.TYPE,
+                SetNetworkSelectionPacket.class,
                 SetNetworkSelectionPacket.STREAM_CODEC,
                 SetNetworkSelectionPacket::handle
         );
         registrar.playToServer(
-                ClearNetworkSelectionPacket.TYPE,
+                ClearNetworkSelectionPacket.class,
                 ClearNetworkSelectionPacket.STREAM_CODEC,
                 ClearNetworkSelectionPacket::handle
         );
         registrar.playToClient(
-                OpenLabeledRedstoneLinkGuiPacket.TYPE,
+                OpenLabeledRedstoneLinkGuiPacket.class,
                 OpenLabeledRedstoneLinkGuiPacket.STREAM_CODEC,
                 clientHandler(() -> ClientPayloadHandlers::handle)
         );
         registrar.playToServer(
-                SaveLabeledRedstoneLinkConfigPacket.TYPE,
+                SaveLabeledRedstoneLinkConfigPacket.class,
                 SaveLabeledRedstoneLinkConfigPacket.STREAM_CODEC,
                 SaveLabeledRedstoneLinkConfigPacket::handle
         );
         registrar.playToServer(
-                SaveLinkedControllerTextPacket.TYPE,
+                SaveLinkedControllerTextPacket.class,
                 SaveLinkedControllerTextPacket.STREAM_CODEC,
                 SaveLinkedControllerTextPacket::handle
         );
         registrar.playToServer(
-                ApplyNetworkPacket.TYPE,
+                ApplyNetworkPacket.class,
                 ApplyNetworkPacket.STREAM_CODEC,
                 ApplyNetworkPacket::handle
         );
         registrar.playToServer(
-                SaveFactoryPanelDemandModePacket.TYPE,
+                SaveFactoryPanelDemandModePacket.class,
                 SaveFactoryPanelDemandModePacket.STREAM_CODEC,
                 SaveFactoryPanelDemandModePacket::handle
         );
         registrar.playToServer(
-                TemplatePanelConnectionPacket.TYPE,
+                TemplatePanelConnectionPacket.class,
                 TemplatePanelConnectionPacket.STREAM_CODEC,
                 TemplatePanelConnectionPacket::handle
         );
         registrar.playToServer(
-                TemplatePanelConfigurationPacket.TYPE,
+                TemplatePanelConfigurationPacket.class,
                 TemplatePanelConfigurationPacket.STREAM_CODEC,
                 TemplatePanelConfigurationPacket::handle
         );
         registrar.playToServer(
-                SaveTemplatePanelDemandModePacket.TYPE,
+                SaveTemplatePanelDemandModePacket.class,
                 SaveTemplatePanelDemandModePacket.STREAM_CODEC,
                 SaveTemplatePanelDemandModePacket::handle
         );
         registrar.playToClient(
-                OpenWorkWarehouseGuiPacket.TYPE,
+                OpenWorkWarehouseGuiPacket.class,
                 OpenWorkWarehouseGuiPacket.STREAM_CODEC,
                 clientHandler(() -> ClientPayloadHandlers::handle)
         );
         registrar.playToServer(
-                SaveWorkWarehouseAddressPacket.TYPE,
+                SaveWorkWarehouseAddressPacket.class,
                 SaveWorkWarehouseAddressPacket.STREAM_CODEC,
                 SaveWorkWarehouseAddressPacket::handle
         );
         registrar.playToClient(
-                WorkWarehouseActivateEffectPacket.TYPE,
+                WorkWarehouseActivateEffectPacket.class,
                 WorkWarehouseActivateEffectPacket.STREAM_CODEC,
                 clientHandler(() -> ClientPayloadHandlers::handle)
         );
         registrar.playToClient(
-                WorkWarehouseMaterialsReadyEffectPacket.TYPE,
+                WorkWarehouseMaterialsReadyEffectPacket.class,
                 WorkWarehouseMaterialsReadyEffectPacket.STREAM_CODEC,
                 clientHandler(() -> ClientPayloadHandlers::handle)
         );
         registrar.playToServer(
-                RequestTemplateMaterialsPacket.TYPE,
+                RequestTemplateMaterialsPacket.class,
                 RequestTemplateMaterialsPacket.STREAM_CODEC,
                 RequestTemplateMaterialsPacket::handle
         );
         registrar.playToClient(
-                OpenTemplateMaterialsGuiPacket.TYPE,
+                OpenTemplateMaterialsGuiPacket.class,
                 OpenTemplateMaterialsGuiPacket.STREAM_CODEC,
                 clientHandler(() -> ClientPayloadHandlers::handle)
         );
         registrar.playToClient(
-                OpenProcessManagerGuiPacket.TYPE,
+                OpenProcessManagerGuiPacket.class,
                 OpenProcessManagerGuiPacket.STREAM_CODEC,
                 clientHandler(() -> ClientPayloadHandlers::handle)
         );
         registrar.playToServer(
-                RequestWorkWarehouseInterruptPacket.TYPE,
+                RequestWorkWarehouseInterruptPacket.class,
                 RequestWorkWarehouseInterruptPacket.STREAM_CODEC,
                 RequestWorkWarehouseInterruptPacket::handle
         );
         registrar.playToServer(
-                RequestWorkWarehouseAvailabilityPacket.TYPE,
+                RequestWorkWarehouseAvailabilityPacket.class,
                 RequestWorkWarehouseAvailabilityPacket.STREAM_CODEC,
                 RequestWorkWarehouseAvailabilityPacket::handle
         );
         registrar.playToClient(
-                WorkWarehouseAvailabilityPacket.TYPE,
+                WorkWarehouseAvailabilityPacket.class,
                 WorkWarehouseAvailabilityPacket.STREAM_CODEC,
                 clientHandler(() -> ClientPayloadHandlers::handle)
         );
         registrar.playToServer(
-                RequestTemplateStockSamplePacket.TYPE,
+                RequestTemplateStockSamplePacket.class,
                 RequestTemplateStockSamplePacket.STREAM_CODEC,
                 RequestTemplateStockSamplePacket::handle
         );
         registrar.playToClient(
-                TemplateStockSampleResultPacket.TYPE,
+                TemplateStockSampleResultPacket.class,
                 TemplateStockSampleResultPacket.STREAM_CODEC,
                 clientHandler(() -> ClientPayloadHandlers::handle)
         );
         registrar.playToClient(
-                OpenRedstoneLinkRouterGuiPacket.TYPE,
+                OpenRedstoneLinkRouterGuiPacket.class,
                 OpenRedstoneLinkRouterGuiPacket.STREAM_CODEC,
                 clientHandler(() -> ClientPayloadHandlers::handle)
         );
         registrar.playToServer(
-                SaveRedstoneLinkRouterDataPacket.TYPE,
+                SaveRedstoneLinkRouterDataPacket.class,
                 SaveRedstoneLinkRouterDataPacket.STREAM_CODEC,
                 SaveRedstoneLinkRouterDataPacket::handle
         );
         registrar.playToServer(
-                OpenRedstoneLinkRouterSetItemPacket.TYPE,
+                OpenRedstoneLinkRouterSetItemPacket.class,
                 OpenRedstoneLinkRouterSetItemPacket.STREAM_CODEC,
                 OpenRedstoneLinkRouterSetItemPacket::handle
         );
         registrar.playToServer(
-                SubmitRedstoneLinkRouterItemPacket.TYPE,
+                SubmitRedstoneLinkRouterItemPacket.class,
                 SubmitRedstoneLinkRouterItemPacket.STREAM_CODEC,
                 SubmitRedstoneLinkRouterItemPacket::handle
         );
         registrar.playToServer(
-                SaveRedstoneLinkRouterLabelPacket.TYPE,
+                SaveRedstoneLinkRouterLabelPacket.class,
                 SaveRedstoneLinkRouterLabelPacket.STREAM_CODEC,
                 SaveRedstoneLinkRouterLabelPacket::handle
         );

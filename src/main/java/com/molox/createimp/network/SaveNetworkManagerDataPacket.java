@@ -3,16 +3,10 @@ import com.molox.createimp.item.ItemData;
 
 import com.molox.createimp.CreateImp;
 import com.molox.createimp.item.NetworkLabel;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.network.PacketDistributor;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import java.util.List;
 
@@ -53,7 +47,7 @@ public record SaveNetworkManagerDataPacket(
             ItemStack stack = player.getItemInHand(packet.hand());
             ItemData.setLabels(stack, packet.labels());
             if (packet.reopenMainMenu()) {
-                PacketDistributor.sendToPlayer(player,
+                NetworkDistributor.sendToPlayer(player,
                         new OpenNetworkManagerGuiPacket(packet.hand(), packet.labels()));
             }
         });

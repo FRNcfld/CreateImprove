@@ -2,9 +2,9 @@ package com.molox.createimp.item;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import com.molox.createimp.network.RegistryFriendlyByteBuf;
+import com.molox.createimp.network.ByteBufCodecs;
+import com.molox.createimp.network.StreamCodec;
 
 import java.util.UUID;
 

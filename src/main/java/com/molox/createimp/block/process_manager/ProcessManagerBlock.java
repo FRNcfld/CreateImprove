@@ -1,6 +1,7 @@
 package com.molox.createimp.block.process_manager;
 
-import com.mojang.serialization.MapCodec;
+import net.minecraft.world.InteractionHand;
+
 import com.molox.createimp.network.OpenProcessManagerGuiPacket;
 import com.molox.createimp.registry.ModBlockEntityTypes;
 import com.simibubi.create.AllItems;
@@ -28,13 +29,11 @@ import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.network.PacketDistributor;
+import com.molox.createimp.network.NetworkDistributor;
 
 public class ProcessManagerBlock extends Block
         implements IWrenchable, IBE<ProcessManagerBlockEntity> {
 
-    public static final MapCodec<ProcessManagerBlock> CODEC =
-            simpleCodec(ProcessManagerBlock::new);
 
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
@@ -44,11 +43,6 @@ public class ProcessManagerBlock extends Block
         registerDefaultState(defaultBlockState()
                 .setValue(POWERED, false)
                 .setValue(FACING, Direction.NORTH));
-    }
-
-    @Override
-    protected MapCodec<? extends Block> codec() {
-        return CODEC;
     }
 
     @Override
@@ -65,17 +59,17 @@ public class ProcessManagerBlock extends Block
     }
 
     @Override
-    protected BlockState rotate(BlockState state, Rotation rotation) {
+    public BlockState rotate(BlockState state, Rotation rotation) {
         return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
     }
 
     @Override
-    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return AllShapes.CONTRAPTION_CONTROLS.get(state.getValue(FACING));
     }
 
     @Override
-    protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+    public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return AllShapes.CONTRAPTION_CONTROLS_COLLISION.get(state.getValue(FACING));
     }
 
@@ -85,18 +79,19 @@ public class ProcessManagerBlock extends Block
     }
 
     @Override
-    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
-                                               Player player, BlockHitResult hitResult) {
+    public InteractionResult use(BlockState state, Level level, BlockPos pos,
+                                 Player player, InteractionHand hand, BlockHitResult hitResult) {
         if (AllItems.WRENCH.isIn(player.getMainHandItem())) return InteractionResult.PASS;
         if (level.isClientSide()) return InteractionResult.SUCCESS;
         if (!(level.getBlockEntity(pos) instanceof ProcessManagerBlockEntity pmbe)) return InteractionResult.PASS;
         pmbe.trimHistoryIfNeeded();
-        PacketDistributor.sendToPlayer((ServerPlayer) player, new OpenProcessManagerGuiPacket(pos));
+        NetworkDistributor.sendToPlayer((ServerPlayer) player, new OpenProcessManagerGuiPacket(pos));
         return InteractionResult.SUCCESS;
     }
 
     @Override
-    protected boolean isPathfindable(BlockState state, PathComputationType pathComputationType) {
+    public boolean isPathfindable(BlockState state, net.minecraft.world.level.BlockGetter level,
+                                  BlockPos pos, PathComputationType pathComputationType) {
         return false;
     }
 

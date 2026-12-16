@@ -30,7 +30,7 @@ public abstract class MixinPackagerArrivalDedup {
     @Shadow
     private native void submitNewArrivals(InventorySummary before, InventorySummary after);
 
-    @Redirect(method = "getAvailableItems", at = @At(value = "INVOKE",
+    @Redirect(method = "getAvailableItems(Z)Lcom/simibubi/create/content/logistics/packager/InventorySummary;", at = @At(value = "INVOKE",
             target = "Lcom/simibubi/create/content/logistics/packager/PackagerBlockEntity;submitNewArrivals(Lcom/simibubi/create/content/logistics/packager/InventorySummary;Lcom/simibubi/create/content/logistics/packager/InventorySummary;)V"))
     private void createimp$submitNewArrivalsDeduped(PackagerBlockEntity instance,
                                                     InventorySummary before, InventorySummary after) {

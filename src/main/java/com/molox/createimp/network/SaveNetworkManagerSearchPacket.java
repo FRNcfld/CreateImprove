@@ -2,15 +2,10 @@ package com.molox.createimp.network;
 import com.molox.createimp.item.ItemData;
 
 import com.molox.createimp.CreateImp;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public record SaveNetworkManagerSearchPacket(
         InteractionHand hand,

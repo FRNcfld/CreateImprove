@@ -1,6 +1,7 @@
 package com.molox.createimp.block.labeled_redstone_link;
 
-import com.mojang.serialization.MapCodec;
+import net.minecraft.world.InteractionHand;
+
 import com.molox.createimp.network.OpenLabeledRedstoneLinkGuiPacket;
 import com.molox.createimp.registry.ModBlockEntityTypes;
 import com.simibubi.create.AllItems;
@@ -31,13 +32,11 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.network.PacketDistributor;
+import com.molox.createimp.network.NetworkDistributor;
 
 public class LabeledRedstoneLinkBlock extends WrenchableDirectionalBlock
         implements IBE<LabeledRedstoneLinkBlockEntity> {
 
-    public static final MapCodec<LabeledRedstoneLinkBlock> CODEC =
-            simpleCodec(LabeledRedstoneLinkBlock::new);
 
     public static final BooleanProperty RECEIVER = BooleanProperty.create("receiver");
     public static final BooleanProperty POWERED  = BlockStateProperties.POWERED;
@@ -66,11 +65,6 @@ public class LabeledRedstoneLinkBlock extends WrenchableDirectionalBlock
                 ? LabeledRedstoneLinkBlockEntity.defaultFrequencyFor(serverPlayer.getLanguage())
                 : LabeledRedstoneLinkBlockEntity.DEFAULT_FREQUENCY_EN;
         be.setFrequencyText(defaultText, placer instanceof Player player ? player : null);
-    }
-
-    @Override
-    protected MapCodec<? extends WrenchableDirectionalBlock> codec() {
-        return CODEC;
     }
 
     @Override
@@ -124,7 +118,7 @@ public class LabeledRedstoneLinkBlock extends WrenchableDirectionalBlock
 
     // 对应原版 neighborChanged：只 scheduleTick，不直接处理
     @Override
-    protected void neighborChanged(BlockState state, Level level, BlockPos pos,
+    public void neighborChanged(BlockState state, Level level, BlockPos pos,
                                    Block block, BlockPos fromPos, boolean isMoving) {
         if (level.isClientSide()) return;
 
@@ -259,8 +253,8 @@ public class LabeledRedstoneLinkBlock extends WrenchableDirectionalBlock
     }
 
     @Override
-    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
-                                               Player player, BlockHitResult hitResult) {
+    public InteractionResult use(BlockState state, Level level, BlockPos pos,
+                                 Player player, InteractionHand hand, BlockHitResult hitResult) {
         if (AllItems.WRENCH.isIn(player.getMainHandItem())) return InteractionResult.PASS;
 
         // 空手蹲下右键：和原版无线红石信号终端一致，切换发送/接收模式，
@@ -272,7 +266,7 @@ public class LabeledRedstoneLinkBlock extends WrenchableDirectionalBlock
         if (level.isClientSide()) return InteractionResult.SUCCESS;
         if (!(level.getBlockEntity(pos) instanceof LabeledRedstoneLinkBlockEntity be))
             return InteractionResult.PASS;
-        PacketDistributor.sendToPlayer((ServerPlayer) player,
+        NetworkDistributor.sendToPlayer((ServerPlayer) player,
                 new OpenLabeledRedstoneLinkGuiPacket(pos, be.getFrequencyText()));
         return InteractionResult.SUCCESS;
     }

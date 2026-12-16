@@ -26,7 +26,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.neoforge.network.PacketDistributor;
+import com.molox.createimp.network.NetworkDistributor;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -385,7 +385,7 @@ public class RedstoneLinkRouterScreen extends AbstractSimiScreen {
     private void saveToServer(List<List<RedstoneLinkRouterComponentData>> snapshot) {
         HolderLookup.Provider registries = (HolderLookup.Provider) Minecraft.getInstance().level.registryAccess();
         CompoundTag data = RedstoneLinkRouterBlockEntity.encodeRowsToTag(registries, snapshot);
-        PacketDistributor.sendToServer(new SaveRedstoneLinkRouterDataPacket(pos, data));
+        NetworkDistributor.sendToServer(new SaveRedstoneLinkRouterDataPacket(pos, data));
     }
 
     /** 打开界面时从客户端本地的方块实体读取上一次保存的行/组件/连接，初始化 {@link #rows}。 */
@@ -501,7 +501,7 @@ public class RedstoneLinkRouterScreen extends AbstractSimiScreen {
         List<List<RedstoneLinkRouterComponentData>> snapshot = toRowData();
         saveToServer(snapshot);
         pendingItemEditReturnSnapshot = snapshot;
-        PacketDistributor.sendToServer(new OpenRedstoneLinkRouterSetItemPacket(
+        NetworkDistributor.sendToServer(new OpenRedstoneLinkRouterSetItemPacket(
                 pos, ref.rowIndex(), ref.slotIndex(), component.itemSlot1, component.itemSlot2));
     }
 
@@ -520,7 +520,7 @@ public class RedstoneLinkRouterScreen extends AbstractSimiScreen {
         LabeledRedstoneLinkScreen.openForRouter(
                 component.labelText,
                 text -> {
-                    PacketDistributor.sendToServer(
+                    NetworkDistributor.sendToServer(
                             new SaveRedstoneLinkRouterLabelPacket(routerPos, rowIndex, slotIndex, text));
                     applyLabelPatch(snapshot, rowIndex, slotIndex, text);
                 },
@@ -1942,7 +1942,7 @@ public class RedstoneLinkRouterScreen extends AbstractSimiScreen {
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double scrollAmountX, double scrollAmountY) {
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollAmountY) {
         if (activeModal != null && !(activeModal instanceof ConnectingState)) {
             return true;
         }
@@ -1952,7 +1952,7 @@ public class RedstoneLinkRouterScreen extends AbstractSimiScreen {
             newTarget = Mth.clamp(newTarget, 0, maxY);
             scrollY.chase(newTarget, SCROLL_CHASE_SPEED, LerpedFloat.Chaser.EXP);
         }
-        return super.mouseScrolled(mouseX, mouseY, scrollAmountX, scrollAmountY);
+        return super.mouseScrolled(mouseX, mouseY, scrollAmountY);
     }
 
     private enum ComponentType {

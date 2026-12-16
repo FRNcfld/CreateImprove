@@ -8,7 +8,7 @@ import com.simibubi.create.content.redstone.link.IRedstoneLinkable;
 import com.simibubi.create.content.redstone.link.RedstoneLinkNetworkHandler;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
-import net.createmod.catnip.codecs.CatnipCodecUtils;
+import com.molox.createimp.util.CodecUtils;
 import net.createmod.catnip.data.Couple;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -352,14 +352,14 @@ public class RedstoneLinkRouterBlockEntity extends SmartBlockEntity implements C
             setRows(List.of());
             return;
         }
-        CatnipCodecUtils.decode(ROWS_CODEC, registries, tag.get("Rows"))
+        CodecUtils.decode(ROWS_CODEC, registries, tag.get("Rows"))
                 .ifPresentOrElse(this::setRows, () -> setRows(List.of()));
     }
 
     /** 按存盘/网络传输统一的格式，把一份行数据编码成套着"Rows"键名的容器；客户端打包 C2S 数据时复用同一份逻辑，保证两边格式完全一致。 */
     public static CompoundTag encodeRowsToTag(HolderLookup.Provider registries, List<List<RedstoneLinkRouterComponentData>> rows) {
         CompoundTag tag = new CompoundTag();
-        CatnipCodecUtils.encode(ROWS_CODEC, registries, rows).ifPresent(encoded -> tag.put("Rows", encoded));
+        CodecUtils.encode(ROWS_CODEC, registries, rows).ifPresent(encoded -> tag.put("Rows", encoded));
         return tag;
     }
 
@@ -371,36 +371,38 @@ public class RedstoneLinkRouterBlockEntity extends SmartBlockEntity implements C
     }
 
     @Override
-    public boolean writeToClipboard(HolderLookup.Provider registries, CompoundTag tag, Direction side) {
-        CompoundTag configuration = encodeRowsToTag(registries, rows);
+    public boolean writeToClipboard(CompoundTag tag, Direction side) {
+        CompoundTag configuration = encodeRowsToTag(null, rows);
         if (!configuration.contains("Rows")) return false;
         tag.merge(configuration);
         return true;
     }
 
     @Override
-    public boolean readFromClipboard(HolderLookup.Provider registries, CompoundTag tag,
+    public boolean readFromClipboard(CompoundTag tag,
                                      Player player, Direction side, boolean simulate) {
         if (!tag.contains("Rows")) return false;
         if (simulate) return true;
-        loadRowsFromTag(tag, registries);
+        loadRowsFromTag(tag, null);
         setChanged();
         return true;
     }
 
     @Override
-    public void writeSafe(CompoundTag tag, HolderLookup.Provider registries) {
-        super.writeSafe(tag, registries);
-        CatnipCodecUtils.encode(ROWS_CODEC, registries, rows).ifPresent(encoded -> tag.put("Rows", encoded));
+    public void writeSafe(CompoundTag tag) {
+        HolderLookup.Provider registries = null;
+        super.writeSafe(tag);
+        CodecUtils.encode(ROWS_CODEC, registries, rows).ifPresent(encoded -> tag.put("Rows", encoded));
     }
 
     @Override
-    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
+    protected void read(CompoundTag tag, boolean clientPacket) {
+        HolderLookup.Provider registries = registryProvider();
+        super.read(tag, clientPacket);
         rows.clear();
         boolean hasRows = tag.contains("Rows");
         if (hasRows) {
-            CatnipCodecUtils.decode(ROWS_CODEC, registries, tag.get("Rows"))
+            CodecUtils.decode(ROWS_CODEC, registries, tag.get("Rows"))
                     .ifPresent(decoded -> {
                         for (List<RedstoneLinkRouterComponentData> row : decoded) {
                             rows.add(new ArrayList<>(row));
@@ -410,19 +412,24 @@ public class RedstoneLinkRouterBlockEntity extends SmartBlockEntity implements C
         if (clientPacket) {
             poweredRefs.clear();
             if (tag.contains("Powered")) {
-                CatnipCodecUtils.decode(RedstoneLinkRouterConnectionRef.CODEC.listOf(), registries, tag.get("Powered"))
+                CodecUtils.decode(RedstoneLinkRouterConnectionRef.CODEC.listOf(), registries, tag.get("Powered"))
                         .ifPresent(poweredRefs::addAll);
             }
         }
     }
 
     @Override
-    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
-        CatnipCodecUtils.encode(ROWS_CODEC, registries, rows).ifPresent(encoded -> tag.put("Rows", encoded));
+    protected void write(CompoundTag tag, boolean clientPacket) {
+        HolderLookup.Provider registries = registryProvider();
+        super.write(tag, clientPacket);
+        CodecUtils.encode(ROWS_CODEC, registries, rows).ifPresent(encoded -> tag.put("Rows", encoded));
         if (clientPacket) {
-            CatnipCodecUtils.encode(RedstoneLinkRouterConnectionRef.CODEC.listOf(), registries, new ArrayList<>(poweredRefs))
+            CodecUtils.encode(RedstoneLinkRouterConnectionRef.CODEC.listOf(), registries, new ArrayList<>(poweredRefs))
                     .ifPresent(encoded -> tag.put("Powered", encoded));
         }
+    }
+
+    private HolderLookup.Provider registryProvider() {
+        return level != null ? level.registryAccess() : net.minecraft.core.RegistryAccess.EMPTY;
     }
 }

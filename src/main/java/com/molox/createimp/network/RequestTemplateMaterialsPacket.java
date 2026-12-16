@@ -7,14 +7,9 @@ import com.molox.createimp.item.TemplateOrderTokenHelper;
 import com.simibubi.create.Create;
 import com.simibubi.create.content.logistics.BigItemStack;
 import net.minecraft.core.UUIDUtil;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -38,8 +33,8 @@ public record RequestTemplateMaterialsPacket(UUID freqId,
 
     public static final StreamCodec<RegistryFriendlyByteBuf, RequestTemplateMaterialsPacket> STREAM_CODEC =
             StreamCodec.composite(
-                    UUIDUtil.STREAM_CODEC, RequestTemplateMaterialsPacket::freqId,
-                    BigItemStack.STREAM_CODEC.apply(ByteBufCodecs.list()), RequestTemplateMaterialsPacket::itemsToOrder,
+                    StreamCodecs.UUID, RequestTemplateMaterialsPacket::freqId,
+                    StreamCodecs.BIG_ITEM_STACK.apply(ByteBufCodecs.list()), RequestTemplateMaterialsPacket::itemsToOrder,
                     RequestTemplateMaterialsPacket::new
             );
 

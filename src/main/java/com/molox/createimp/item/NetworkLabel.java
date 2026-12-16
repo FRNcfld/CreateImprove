@@ -1,10 +1,12 @@
 package com.molox.createimp.item;
 
+import com.molox.createimp.network.StreamCodecs;
+
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import com.molox.createimp.network.RegistryFriendlyByteBuf;
+import com.molox.createimp.network.ByteBufCodecs;
+import com.molox.createimp.network.StreamCodec;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.Optional;
@@ -25,7 +27,7 @@ public record NetworkLabel(String name, ItemStack icon, Optional<UUID> networkId
             StreamCodec.of(
                     (buf, label) -> {
                         ByteBufCodecs.STRING_UTF8.encode(buf, label.name());
-                        ItemStack.STREAM_CODEC.encode(buf, label.icon());
+                        StreamCodecs.ITEM_STACK.encode(buf, label.icon());
                         boolean hasId = label.networkId().isPresent();
                         buf.writeBoolean(hasId);
                         if (hasId) {
@@ -34,7 +36,7 @@ public record NetworkLabel(String name, ItemStack icon, Optional<UUID> networkId
                     },
                     buf -> {
                         String name = ByteBufCodecs.STRING_UTF8.decode(buf);
-                        ItemStack icon = ItemStack.STREAM_CODEC.decode(buf);
+                        ItemStack icon = StreamCodecs.ITEM_STACK.decode(buf);
                         Optional<UUID> networkId = Optional.empty();
                         if (buf.readBoolean()) {
                             networkId = Optional.of(buf.readUUID());

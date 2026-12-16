@@ -1,13 +1,11 @@
 package com.molox.createimp.network;
 
+import net.minecraftforge.network.NetworkHooks;
+
 import com.molox.createimp.CreateImp;
 import com.molox.createimp.item.NetworkLabel;
 import com.molox.createimp.registry.ModMenuTypes;
 import com.molox.createimp.screen.NetworkManagerLabelEditorMenu;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -15,7 +13,6 @@ import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import java.util.List;
 import java.util.Optional;
@@ -58,7 +55,7 @@ public record OpenNetworkManagerEditorPacket(
     public static void handle(OpenNetworkManagerEditorPacket packet, IPayloadContext context) {
         context.enqueueWork(() -> {
             ServerPlayer player = (ServerPlayer) context.player();
-            player.openMenu(new MenuProvider() {
+            NetworkHooks.openScreen(player, new MenuProvider() {
                 @Override
                 public net.minecraft.network.chat.Component getDisplayName() {
                     return net.minecraft.network.chat.Component.empty();

@@ -1,5 +1,9 @@
 package com.molox.createimp.item;
 
+import net.minecraftforge.network.NetworkHooks;
+
+import com.molox.createimp.network.ByteBufCodecs;
+
 import com.molox.createimp.block.template_panel.TemplatePanelBehaviour;
 import com.molox.createimp.block.template_panel.TemplatePanelBlock;
 import com.molox.createimp.block.template_panel.TemplatePanelBlockEntity;
@@ -29,7 +33,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.network.PacketDistributor;
+import com.molox.createimp.network.NetworkDistributor;
 
 import java.lang.reflect.Field;
 import java.util.Collections;
@@ -49,8 +53,8 @@ public class NetworkManagerItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
-        super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
+    public void appendHoverText(ItemStack stack, Level level, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
+        super.appendHoverText(stack, level, tooltipComponents, tooltipFlag);
         NetworkSelectedState state = ItemData.getSelectedState(stack);
         if (state == null) return;
         net.minecraft.network.chat.MutableComponent line =
@@ -73,7 +77,7 @@ public class NetworkManagerItem extends Item {
         ItemStack stack = player.getItemInHand(hand);
         if (!level.isClientSide()) {
             List<NetworkLabel> labels = getLabels(stack);
-            PacketDistributor.sendToPlayer(
+            NetworkDistributor.sendToPlayer(
                     (ServerPlayer) player,
                     new OpenNetworkManagerGuiPacket(hand, labels)
             );
@@ -152,13 +156,13 @@ public class NetworkManagerItem extends Item {
 
         if (networkId == null) {
             List<NetworkLabel> labels = getLabels(stack);
-            PacketDistributor.sendToPlayer(serverPlayer,
+            NetworkDistributor.sendToPlayer(serverPlayer,
                     new OpenNetworkManagerGuiPacket(hand, labels));
         } else {
             final UUID finalNetworkId = networkId;
             List<NetworkLabel> labels = getLabels(stack);
             Optional<UUID> targetNetworkId = Optional.of(finalNetworkId);
-            serverPlayer.openMenu(new MenuProvider() {
+            NetworkHooks.openScreen(serverPlayer, new MenuProvider() {
                 @Override
                 public Component getDisplayName() {
                     return Component.empty();
@@ -171,7 +175,7 @@ public class NetworkManagerItem extends Item {
                 }
             }, buf -> {
                 buf.writeBoolean(hand == InteractionHand.MAIN_HAND);
-                NetworkLabel.STREAM_CODEC.apply(net.minecraft.network.codec.ByteBufCodecs.list())
+                NetworkLabel.STREAM_CODEC.apply(com.molox.createimp.network.ByteBufCodecs.list())
                         .encode(buf, labels);
                 buf.writeBoolean(true);
                 buf.writeUUID(finalNetworkId);

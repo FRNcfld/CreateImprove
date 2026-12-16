@@ -1,5 +1,8 @@
 package com.molox.createimp.block.labeled_redstone_link;
 
+
+
+
 /**
  * 标码无线红石信号终端网络（{@link LabeledRedstoneLinkNetworkHandler}）里的一个成员。
  * 真实方块实体（{@link LabeledRedstoneLinkBlockEntity}）和路由器用来"虚拟广播"的

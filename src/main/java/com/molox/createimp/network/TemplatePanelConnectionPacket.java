@@ -4,15 +4,10 @@ import com.molox.createimp.CreateImp;
 import com.molox.createimp.block.template_panel.TemplatePanelBehaviour;
 import com.molox.createimp.block.template_panel.TemplatePanelBlockEntity;
 import com.molox.createimp.block.template_panel.TemplatePanelPosition;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public record TemplatePanelConnectionPacket(
         TemplatePanelPosition fromPos,
@@ -42,7 +37,7 @@ public record TemplatePanelConnectionPacket(
             if (!level.isLoaded(packet.toPos().pos())) {
                 return;
             }
-            if (!player.canInteractWithBlock(packet.toPos().pos(), 40.0)) {
+            if (!com.molox.createimp.util.InteractionHelper.canInteract(player, packet.toPos().pos(), 40.0)) {
                 return;
             }
             BlockEntity be = level.getBlockEntity(packet.toPos().pos());

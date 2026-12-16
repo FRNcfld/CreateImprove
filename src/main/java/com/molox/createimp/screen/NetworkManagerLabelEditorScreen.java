@@ -12,7 +12,7 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.network.PacketDistributor;
+import com.molox.createimp.network.NetworkDistributor;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -116,7 +116,7 @@ public class NetworkManagerLabelEditorScreen
         List<NetworkLabel> newLabels = new ArrayList<>(menu.existingLabels);
         newLabels.add(new NetworkLabel(name, icon, menu.targetNetworkId));
 
-        PacketDistributor.sendToServer(new SaveNetworkManagerDataPacket(menu.hand, newLabels, true));
+        NetworkDistributor.sendToServer(new SaveNetworkManagerDataPacket(menu.hand, newLabels, true));
         onClose();
     }
 
@@ -157,7 +157,7 @@ public class NetworkManagerLabelEditorScreen
         if (nameEditBox != null && nameEditBox.isHovered() && !nameEditBox.isFocused()) {
             graphics.renderComponentTooltip(font, List.of(
                     Component.translatable("create.gui.stock_ticker.category_name")
-                            .withColor(0x5B6EE1),
+                            .withStyle(style -> style.withColor(0x5B6EE1)),
                     Component.translatable("create.gui.schedule.lmb_edit")
                             .withStyle(ChatFormatting.DARK_GRAY)
                             .withStyle(ChatFormatting.ITALIC)
@@ -192,7 +192,7 @@ public class NetworkManagerLabelEditorScreen
         }
         boolean result = super.mouseClicked(mouseX, mouseY, button);
         if (nameEditBox != null && nameEditBox.isMouseOver(mouseX, mouseY) && button == 0) {
-            nameEditBox.moveCursorToEnd(false);
+            nameEditBox.moveCursorToEnd();
             nameEditBox.setHighlightPos(0);
         }
         return result;

@@ -18,7 +18,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.neoforged.neoforge.network.PacketDistributor;
+import com.molox.createimp.network.NetworkDistributor;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -273,7 +273,7 @@ public class ProcessManagerDetailScreen extends AbstractSimiScreen {
             cancelButton.green = true;
             return;
         }
-        PacketDistributor.sendToServer(new RequestWorkWarehouseInterruptPacket(warehousePos));
+        NetworkDistributor.sendToServer(new RequestWorkWarehouseInterruptPacket(warehousePos));
         resetCancelState();
     }
 
@@ -450,7 +450,7 @@ public class ProcessManagerDetailScreen extends AbstractSimiScreen {
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollY) {
         int max = getMaxScroll();
         float newTarget = Mth.clamp(scroll.getChaseTarget() - (float) scrollY * SCROLL_STEP, 0, max);
         scroll.chase(newTarget, SCROLL_CHASE_SPEED, LerpedFloat.Chaser.EXP);

@@ -1,16 +1,20 @@
 package com.molox.createimp.screen;
 
+import com.molox.createimp.network.StreamCodecs;
+
 import com.molox.createimp.block.redstone_link_router.RedstoneLinkRouterBlockEntity;
 import com.molox.createimp.registry.ModMenuTypes;
 import com.simibubi.create.foundation.gui.menu.GhostItemMenu;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.FriendlyByteBuf;
+import com.molox.createimp.network.ByteBufCodecs;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.items.ItemStackHandler;
 import net.minecraftforge.items.SlotItemHandler;
 
@@ -39,13 +43,13 @@ public class RedstoneLinkRouterSetItemMenu extends GhostItemMenu<ItemStack> {
     public final int rowIndex;
     public final int slotIndex;
 
-    public RedstoneLinkRouterSetItemMenu(int id, Inventory inv, RegistryFriendlyByteBuf buf) {
+    public RedstoneLinkRouterSetItemMenu(int id, Inventory inv, FriendlyByteBuf buf) {
         this(ModMenuTypes.REDSTONE_LINK_ROUTER_SET_ITEM.get(), id, inv,
-                BlockPos.STREAM_CODEC.decode(buf),
+                StreamCodecs.BLOCK_POS.decode(buf),
                 ByteBufCodecs.VAR_INT.decode(buf),
                 ByteBufCodecs.VAR_INT.decode(buf),
-                ItemStack.OPTIONAL_STREAM_CODEC.decode(buf),
-                ItemStack.OPTIONAL_STREAM_CODEC.decode(buf));
+                StreamCodecs.OPTIONAL_ITEM_STACK.decode(buf),
+                StreamCodecs.OPTIONAL_ITEM_STACK.decode(buf));
     }
 
     public RedstoneLinkRouterSetItemMenu(MenuType<?> type, int id, Inventory inv,
@@ -60,7 +64,8 @@ public class RedstoneLinkRouterSetItemMenu extends GhostItemMenu<ItemStack> {
     }
 
     @Override
-    protected ItemStack createOnClient(RegistryFriendlyByteBuf buf) {
+    @OnlyIn(Dist.CLIENT)
+    protected ItemStack createOnClient(FriendlyByteBuf buf) {
         return ItemStack.EMPTY;
     }
 

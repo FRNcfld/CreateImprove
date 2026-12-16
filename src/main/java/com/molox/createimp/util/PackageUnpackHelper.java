@@ -161,7 +161,7 @@ public class PackageUnpackHelper {
             if (!existing.isEmpty() && !ItemStack.isSameItemSameTags(existing, stack)) {
                 return stack;
             }
-            int limit = Math.min(inv.getMaxStackSize(stack), stack.getMaxStackSize());
+            int limit = Math.min(inv.getMaxStackSize(), stack.getMaxStackSize());
             int canInsert = limit - existing.getCount();
             if (canInsert <= 0) return stack;
             int toInsert = Math.min(stack.getCount(), canInsert);
@@ -219,7 +219,7 @@ public class PackageUnpackHelper {
             if (!existing.isEmpty() && !ItemStack.isSameItemSameTags(existing, stack)) {
                 return stack;
             }
-            int limit = Math.min(inv.getMaxStackSize(stack), stack.getMaxStackSize());
+            int limit = Math.min(inv.getMaxStackSize(), stack.getMaxStackSize());
             int canInsert = limit - existing.getCount();
             if (canInsert <= 0) return stack;
             int toInsert = Math.min(stack.getCount(), canInsert);

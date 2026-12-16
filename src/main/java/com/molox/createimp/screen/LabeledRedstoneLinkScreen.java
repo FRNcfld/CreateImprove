@@ -15,7 +15,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.neoforged.neoforge.network.PacketDistributor;
+import com.molox.createimp.network.NetworkDistributor;
 
 import java.util.function.Consumer;
 
@@ -81,7 +81,7 @@ public class LabeledRedstoneLinkScreen extends AbstractSimiScreen {
         BlockPos pos = packet.pos();
         Minecraft.getInstance().setScreen(new LabeledRedstoneLinkScreen(
                 packet.frequencyText(),
-                text -> PacketDistributor.sendToServer(new SaveLabeledRedstoneLinkConfigPacket(pos, text)),
+                text -> NetworkDistributor.sendToServer(new SaveLabeledRedstoneLinkConfigPacket(pos, text)),
                 null
         ));
     }

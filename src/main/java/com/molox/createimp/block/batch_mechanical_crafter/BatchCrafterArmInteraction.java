@@ -2,7 +2,6 @@ package com.molox.createimp.block.batch_mechanical_crafter;
 
 import com.molox.createimp.CreateImp;
 import com.simibubi.create.api.registry.CreateRegistries;
-import com.simibubi.create.content.kinetics.mechanicalArm.ArmBlockEntity;
 import com.simibubi.create.content.kinetics.mechanicalArm.ArmInteractionPoint;
 import com.simibubi.create.content.kinetics.mechanicalArm.ArmInteractionPointType;
 import net.minecraft.core.BlockPos;
@@ -89,19 +88,19 @@ public class BatchCrafterArmInteraction {
         }
 
         @Override
-        public ItemStack insert(ArmBlockEntity armBlockEntity, ItemStack stack, boolean simulate) {
+        public ItemStack insert(ItemStack stack, boolean simulate) {
             return BatchConnectedInputHandler.insertEvenly(this.level, this.pos, stack, simulate);
         }
 
         @Override
-        public ItemStack extract(ArmBlockEntity armBlockEntity, int slot, int amount, boolean simulate) {
+        public ItemStack extract(int slot, int amount, boolean simulate) {
             BatchMechanicalCrafterBlockEntity crafter = BatchCrafterHelper.getCrafter(this.level, this.pos);
             if (crafter == null) {
                 return ItemStack.EMPTY;
             }
             BatchMechanicalCrafterBlockEntity.Inventory inventory = crafter.getInventory();
             inventory.allowExtraction();
-            ItemStack extract = super.extract(armBlockEntity, slot, amount, simulate);
+            ItemStack extract = super.extract(slot, amount, simulate);
             inventory.forbidExtraction();
             return extract;
         }

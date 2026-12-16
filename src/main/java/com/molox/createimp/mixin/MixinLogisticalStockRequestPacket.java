@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(value = LogisticalStockRequestPacket.class, remap = false)
 public abstract class MixinLogisticalStockRequestPacket {
 
-    @Inject(method = "applySettings", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "applySettings(Lnet/minecraft/server/level/ServerPlayer;Lcom/simibubi/create/content/logistics/stockTicker/StockCheckingBlockEntity;)V", at = @At("HEAD"), cancellable = true)
     private void createimp$injectTemplateItems(ServerPlayer player, StockCheckingBlockEntity be, CallbackInfo ci) {
         if (!(be instanceof StockTickerBlockEntity stbe)) {
             return;

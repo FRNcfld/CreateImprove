@@ -148,7 +148,7 @@ public abstract class MixinRedstoneRequesterBlockEntity {
     private static void createimp$sendEffect(RedstoneRequesterBlockEntity self, boolean success) {
         Level level = self.getLevel();
         if (level instanceof ServerLevel serverLevel) {
-            CatnipServices.NETWORK.sendToClientsAround(serverLevel, (Vec3i) self.getBlockPos(), 32.0,
+            com.simibubi.create.AllPackets.sendToNear(serverLevel, self.getBlockPos(), 32,
                     new RedstoneRequesterEffectPacket(self.getBlockPos(), success));
         }
     }

@@ -1,6 +1,5 @@
 package com.molox.createimp.block.work_warehouse;
 
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -44,7 +43,7 @@ public class WorkWarehouseItemStackHandler extends ItemStackHandler {
      * 那个 99 的上限），真实数量单独存成一个不受这个限制的普通 int 字段。
      */
     @Override
-    public CompoundTag serializeNBT(HolderLookup.Provider provider) {
+    public CompoundTag serializeNBT() {
         ListTag nbtTagList = new ListTag();
         for (int i = 0; i < stacks.size(); i++) {
             ItemStack stack = stacks.get(i);
@@ -52,7 +51,7 @@ public class WorkWarehouseItemStackHandler extends ItemStackHandler {
                 CompoundTag itemTag = new CompoundTag();
                 itemTag.putInt("Slot", i);
                 itemTag.putInt("RealCount", stack.getCount());
-                nbtTagList.add(stack.copyWithCount(1).save(provider, itemTag));
+                nbtTagList.add(stack.copyWithCount(1).save(itemTag));
             }
         }
         CompoundTag nbt = new CompoundTag();
@@ -62,17 +61,18 @@ public class WorkWarehouseItemStackHandler extends ItemStackHandler {
     }
 
     @Override
-    public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
+    public void deserializeNBT(CompoundTag nbt) {
         setSize(nbt.contains("Size", Tag.TAG_INT) ? nbt.getInt("Size") : stacks.size());
         ListTag tagList = nbt.getList("Items", Tag.TAG_COMPOUND);
         for (int i = 0; i < tagList.size(); i++) {
             CompoundTag itemTags = tagList.getCompound(i);
             int slot = itemTags.getInt("Slot");
             if (slot >= 0 && slot < stacks.size()) {
-                ItemStack.parse(provider, itemTags).ifPresent(stack -> {
+                ItemStack stack = ItemStack.of(itemTags);
+                if (!stack.isEmpty()) {
                     int realCount = itemTags.contains("RealCount", Tag.TAG_INT) ? itemTags.getInt("RealCount") : stack.getCount();
                     stacks.set(slot, stack.copyWithCount(Math.max(1, realCount)));
-                });
+                }
             }
         }
         onLoad();

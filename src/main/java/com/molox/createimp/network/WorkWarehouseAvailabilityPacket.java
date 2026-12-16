@@ -2,10 +2,6 @@ package com.molox.createimp.network;
 
 import com.molox.createimp.CreateImp;
 import net.minecraft.core.UUIDUtil;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 
 import java.util.UUID;
@@ -23,7 +19,7 @@ public record WorkWarehouseAvailabilityPacket(UUID freqId, int availableCount) i
 
     public static final StreamCodec<RegistryFriendlyByteBuf, WorkWarehouseAvailabilityPacket> STREAM_CODEC =
             StreamCodec.composite(
-                    UUIDUtil.STREAM_CODEC, WorkWarehouseAvailabilityPacket::freqId,
+                    StreamCodecs.UUID, WorkWarehouseAvailabilityPacket::freqId,
                     ByteBufCodecs.VAR_INT, WorkWarehouseAvailabilityPacket::availableCount,
                     WorkWarehouseAvailabilityPacket::new
             );

@@ -22,7 +22,7 @@ import mezz.jei.api.registration.IGuiHandlerRegistration;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.network.PacketDistributor;
+import com.molox.createimp.network.NetworkDistributor;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -169,7 +169,7 @@ public class CreateImpJeiPlugin implements IModPlugin {
                         screen.setFilterIcon(stack);
                         ItemStack copy = stack.copy();
                         copy.setCount(1);
-                        PacketDistributor.sendToServer(
+                        NetworkDistributor.sendToServer(
                                 new SubmitBrassScrapBucketFilterPacket(screen.getMenu().pos, copy));
                     }
                 }
@@ -210,7 +210,7 @@ public class CreateImpJeiPlugin implements IModPlugin {
                         ItemStack copy = stack.copy();
                         copy.setCount(1);
                         screen.getMenu().ghostInventory.setStackInSlot(0, copy);
-                        PacketDistributor.sendToServer(new GhostItemSubmitPacket(copy, 0));
+                        NetworkDistributor.sendToServer(new GhostItemSubmitPacket(copy, 0));
                     }
                 }
             });
@@ -265,7 +265,7 @@ public class CreateImpJeiPlugin implements IModPlugin {
                         ItemStack copy = stack.copy();
                         copy.setCount(1);
                         menu.ghostInventory.setStackInSlot(ghostSlot, copy);
-                        PacketDistributor.sendToServer(new SubmitRedstoneLinkRouterItemPacket(
+                        NetworkDistributor.sendToServer(new SubmitRedstoneLinkRouterItemPacket(
                                 menu.pos, menu.rowIndex, menu.slotIndex, ghostSlot, copy));
                     }
                 }

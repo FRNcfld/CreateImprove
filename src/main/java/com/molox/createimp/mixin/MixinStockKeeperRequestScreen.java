@@ -27,8 +27,9 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.network.PacketDistributor;
+import com.molox.createimp.network.NetworkDistributor;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -97,7 +98,7 @@ public abstract class MixinStockKeeperRequestScreen implements StockKeeperReques
     @Shadow
     public List<List<BigItemStack>> currentItemSource;
 
-    @Shadow
+    @Shadow @Final
     private Set<Integer> hiddenCategories;
 
     @Shadow
@@ -133,7 +134,7 @@ public abstract class MixinStockKeeperRequestScreen implements StockKeeperReques
     @Shadow
     private native Couple<Integer> getHoveredSlot(int x, int y);
 
-    @Shadow
+    @Shadow @Final
     Couple<Integer> noneHovered;
 
     @Shadow
@@ -148,13 +149,13 @@ public abstract class MixinStockKeeperRequestScreen implements StockKeeperReques
     @Shadow
     private int orderY;
 
-    @Shadow
+    @Shadow @Final
     private int cols;
 
-    @Shadow
+    @Shadow @Final
     private int colWidth;
 
-    @Shadow
+    @Shadow @Final
     private int rowHeight;
 
     /**
@@ -220,7 +221,7 @@ public abstract class MixinStockKeeperRequestScreen implements StockKeeperReques
             return;
         }
         createimp$workWarehousePollCooldown = WORK_WAREHOUSE_POLL_TICKS;
-        PacketDistributor.sendToServer(new RequestWorkWarehouseAvailabilityPacket(this.blockEntity.behaviour.freqId));
+        NetworkDistributor.sendToServer(new RequestWorkWarehouseAvailabilityPacket(this.blockEntity.behaviour.freqId));
     }
 
     @Shadow
@@ -251,7 +252,7 @@ public abstract class MixinStockKeeperRequestScreen implements StockKeeperReques
     }
 
     @Redirect(method = "mouseClicked", at = @At(value = "INVOKE",
-            target = "Lcom/simibubi/create/content/logistics/stockTicker/StockKeeperRequestScreen;getOrderForItem(Lnet/minecraft/world/item/ItemStack;)Lcom/simibubi/create/content/logistics/BigItemStack;"))
+            target = "Lcom/simibubi/create/content/logistics/stockTicker/StockKeeperRequestScreen;getOrderForItem(Lnet/minecraft/world/item/ItemStack;)Lcom/simibubi/create/content/logistics/BigItemStack;"), remap = true)
     private BigItemStack createimp$blockTemplateOrderClick(StockKeeperRequestScreen instance, ItemStack stack) {
         BigItemStack existing = this.getOrderForItem(stack);
         if (existing == null && createimp$blocksTemplateOrder() && TemplateOrderTokenHelper.isToken(stack)) {
@@ -261,7 +262,7 @@ public abstract class MixinStockKeeperRequestScreen implements StockKeeperReques
     }
 
     @Redirect(method = "mouseScrolled", at = @At(value = "INVOKE",
-            target = "Lcom/simibubi/create/content/logistics/stockTicker/StockKeeperRequestScreen;getOrderForItem(Lnet/minecraft/world/item/ItemStack;)Lcom/simibubi/create/content/logistics/BigItemStack;"))
+            target = "Lcom/simibubi/create/content/logistics/stockTicker/StockKeeperRequestScreen;getOrderForItem(Lnet/minecraft/world/item/ItemStack;)Lcom/simibubi/create/content/logistics/BigItemStack;"), remap = true)
     private BigItemStack createimp$blockTemplateOrderScroll(StockKeeperRequestScreen instance, ItemStack stack) {
         BigItemStack existing = this.getOrderForItem(stack);
         if (existing == null && createimp$blocksTemplateOrder() && TemplateOrderTokenHelper.isToken(stack)) {
@@ -335,13 +336,13 @@ public abstract class MixinStockKeeperRequestScreen implements StockKeeperReques
     }
 
     @Redirect(method = "renderBg", at = @At(value = "INVOKE",
-            target = "Lcom/simibubi/create/content/logistics/stockTicker/StockKeeperRequestScreen;isConfirmHovered(II)Z"))
+            target = "Lcom/simibubi/create/content/logistics/stockTicker/StockKeeperRequestScreen;isConfirmHovered(II)Z"), remap = true)
     private boolean createimp$redirectConfirmHoveredRender(StockKeeperRequestScreen instance, int mouseX, int mouseY) {
         return this.isConfirmHovered(mouseX, mouseY) && !createimp$isTemplateSendBlocked();
     }
 
     @Redirect(method = "mouseClicked", at = @At(value = "INVOKE",
-            target = "Lcom/simibubi/create/content/logistics/stockTicker/StockKeeperRequestScreen;isConfirmHovered(II)Z"))
+            target = "Lcom/simibubi/create/content/logistics/stockTicker/StockKeeperRequestScreen;isConfirmHovered(II)Z"), remap = true)
     private boolean createimp$redirectConfirmHoveredClick(StockKeeperRequestScreen instance, int mouseX, int mouseY) {
         return this.isConfirmHovered(mouseX, mouseY) && !createimp$isTemplateSendBlocked();
     }
@@ -353,7 +354,7 @@ public abstract class MixinStockKeeperRequestScreen implements StockKeeperReques
      * 不立即真正发送打包请求。
      */
     @Redirect(method = "mouseClicked", at = @At(value = "INVOKE",
-            target = "Lcom/simibubi/create/content/logistics/stockTicker/StockKeeperRequestScreen;sendIt()V"))
+            target = "Lcom/simibubi/create/content/logistics/stockTicker/StockKeeperRequestScreen;sendIt()V"), remap = true)
     private void createimp$redirectSendIt(StockKeeperRequestScreen instance) {
         if (createimp$isConfiguringRedstoneRequester() || createimp$countTemplateEntries() == 0) {
             // 配置红石请求器时，不管请求栏里有没有模板，都直接走原有的
@@ -373,7 +374,7 @@ public abstract class MixinStockKeeperRequestScreen implements StockKeeperReques
         }
         CreateImp.LOGGER.info("[模板材料] 仓管界面发送材料计算请求：网络={}, 请求栏条目数={}",
                 this.blockEntity.behaviour.freqId, this.itemsToOrder.size());
-        PacketDistributor.sendToServer(new RequestTemplateMaterialsPacket(
+        NetworkDistributor.sendToServer(new RequestTemplateMaterialsPacket(
                 this.blockEntity.behaviour.freqId, new ArrayList<>(this.itemsToOrder)));
     }
 
@@ -746,7 +747,7 @@ public abstract class MixinStockKeeperRequestScreen implements StockKeeperReques
         return Screen.hasShiftDown() ? stack.getMaxStackSize() : (Screen.hasControlDown() ? 10 : 1);
     }
 
-    @Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true, remap = true)
     private void createimp$handleMergedTemplateClick(double mouseX, double mouseY, int button,
                                                      CallbackInfoReturnable<Boolean> cir) {
         if (!createimp$isMergeMode() || (button != 0 && button != 1 && button != 2)) {
@@ -803,8 +804,8 @@ public abstract class MixinStockKeeperRequestScreen implements StockKeeperReques
      * 模板），向下滚等价于右键（优先减模板，模板请求清空了再减真实物品）；
      * shift/ctrl 同样分别对应一组/10个，和点击保持一致。
      */
-    @Inject(method = "mouseScrolled", at = @At("HEAD"), cancellable = true)
-    private void createimp$handleMergedTemplateScroll(double mouseX, double mouseY, double scrollX, double scrollY,
+    @Inject(method = "mouseScrolled", at = @At("HEAD"), cancellable = true, remap = true)
+    private void createimp$handleMergedTemplateScroll(double mouseX, double mouseY, double scrollY,
                                                       CallbackInfoReturnable<Boolean> cir) {
         if (!createimp$isMergeMode()) {
             return;
@@ -867,7 +868,7 @@ public abstract class MixinStockKeeperRequestScreen implements StockKeeperReques
      * 解析请求栏命中，让模板订单可以右键减少/左键增加/中键补一份（减到 0
      * 自动移除）。普通现货条目保持原版"剪贴板模式禁交互"的设计。
      */
-    @Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true, remap = true)
     private void createimp$handleSchematicTemplateOrderClick(double mouseX, double mouseY, int button,
                                                              CallbackInfoReturnable<Boolean> cir) {
         if (!this.isSchematicListMode()) {
@@ -915,8 +916,8 @@ public abstract class MixinStockKeeperRequestScreen implements StockKeeperReques
      * 剪贴板模式下请求栏模板订单的滚轮调整：向下滚减少、向上滚增加，
      * 与点击交互一致（减到 0 自动移除）。
      */
-    @Inject(method = "mouseScrolled", at = @At("HEAD"), cancellable = true)
-    private void createimp$handleSchematicTemplateOrderScroll(double mouseX, double mouseY, double scrollX, double scrollY,
+    @Inject(method = "mouseScrolled", at = @At("HEAD"), cancellable = true, remap = true)
+    private void createimp$handleSchematicTemplateOrderScroll(double mouseX, double mouseY, double scrollY,
                                                               CallbackInfoReturnable<Boolean> cir) {
         if (!this.isSchematicListMode()) {
             return;

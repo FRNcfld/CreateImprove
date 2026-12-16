@@ -97,7 +97,7 @@ public class FrequencyEditBox extends EditBox {
     }
 
     public void exitEditMode(String defaultFrequency) {
-        moveCursorToEnd(false);
+        moveCursorToEnd();
         setSuggestion("");
         if (getValue().isBlank()) setValue(defaultFrequency);
         setFocused(false);
@@ -175,7 +175,7 @@ public class FrequencyEditBox extends EditBox {
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollY) {
         return destinationSuggestions.mouseScrolled(net.minecraft.util.Mth.clamp(scrollY, -1.0, 1.0));
     }
 

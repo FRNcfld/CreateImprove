@@ -48,7 +48,7 @@ public abstract class MixinRedstoneRequesterScreen {
                 == CreateImpConfig.TemplateFunctionConfig.TemplateDisplayStyle.STYLE_2;
     }
 
-    @Inject(method = "renderBg", at = @At("TAIL"))
+    @Inject(method = "renderBg", at = @At("TAIL"), remap = true)
     private void createimp$drawTemplateSlotBackgrounds(GuiGraphics graphics, float partialTick,
                                                        int mouseX, int mouseY, CallbackInfo ci) {
         if (createimp$isStyle2()) {
@@ -104,7 +104,7 @@ public abstract class MixinRedstoneRequesterScreen {
      * 才追加"使用 A + B 的配方"这一行；判重范围就是这 9 格本身，不依赖
      * 任何额外的网络同步。原有的"发送 X 数量 / 滚轮调整"两行提示保留不变。
      */
-    @Inject(method = "getTooltipFromContainerItem", at = @At("RETURN"), cancellable = true)
+    @Inject(method = "getTooltipFromContainerItem", at = @At("RETURN"), cancellable = true, remap = true)
     private void createimp$appendTemplateTooltip(ItemStack pStack, CallbackInfoReturnable<List<Component>> cir) {
         TemplateOrderTarget target = TemplateOrderTokenHelper.getTarget(pStack);
         if (target == null) {

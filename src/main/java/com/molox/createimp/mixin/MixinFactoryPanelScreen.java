@@ -1,5 +1,7 @@
 package com.molox.createimp.mixin;
 
+import com.molox.createimp.network.NetworkDistributor;
+
 import com.molox.createimp.CreateImp;
 import com.molox.createimp.network.SaveFactoryPanelDemandModePacket;
 import com.molox.createimp.util.IFactoryPanelBehaviourDemandMode;
@@ -40,7 +42,7 @@ public abstract class MixinFactoryPanelScreen {
         return (AbstractSimiScreenAccessor) (Object) this;
     }
 
-    @Inject(method = "init", at = @At("TAIL"))
+    @Inject(method = "init", at = @At("TAIL"), remap = true)
     private void createimp$init(CallbackInfo ci) {
         createimp$demandModeButton = null;
 
@@ -63,7 +65,7 @@ public abstract class MixinFactoryPanelScreen {
             boolean newState = !((IFactoryPanelBehaviourDemandMode) behaviour).createimp$isDemandMode();
             ((IFactoryPanelBehaviourDemandMode) behaviour).createimp$setDemandMode(newState);
             createimp$demandModeButton.green = newState;
-            CatnipServices.NETWORK.sendToServer(
+            NetworkDistributor.sendToServer(
                     new SaveFactoryPanelDemandModePacket(behaviour.getPanelPosition(), newState));
         });
 
@@ -76,7 +78,7 @@ public abstract class MixinFactoryPanelScreen {
         createimp$asAccessor().createimp$addRenderableWidgets(createimp$demandModeButton);
     }
 
-    @Inject(method = "tick", at = @At("TAIL"))
+    @Inject(method = "tick", at = @At("TAIL"), remap = true)
     private void createimp$tick(CallbackInfo ci) {
         if (createimp$demandModeButton == null) return;
 

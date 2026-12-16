@@ -1,10 +1,12 @@
 package com.molox.createimp.block.template_panel;
 
+import com.molox.createimp.network.StreamCodecs;
+
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.codec.StreamCodec;
+import com.molox.createimp.network.StreamCodec;
 
 public record TemplatePanelPosition(BlockPos pos, TemplatePanelBlock.PanelSlot slot) {
 
@@ -14,7 +16,7 @@ public record TemplatePanelPosition(BlockPos pos, TemplatePanelBlock.PanelSlot s
     ).apply(instance, TemplatePanelPosition::new));
 
     public static final StreamCodec<ByteBuf, TemplatePanelPosition> STREAM_CODEC = StreamCodec.composite(
-            BlockPos.STREAM_CODEC, TemplatePanelPosition::pos,
+            StreamCodecs.BLOCK_POS, TemplatePanelPosition::pos,
             TemplatePanelBlock.PanelSlot.STREAM_CODEC, TemplatePanelPosition::slot,
             TemplatePanelPosition::new
     );

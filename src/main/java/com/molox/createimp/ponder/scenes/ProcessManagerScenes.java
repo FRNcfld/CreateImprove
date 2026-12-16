@@ -59,7 +59,7 @@ public class ProcessManagerScenes {
         scene.idle(40);
 
         // ---- Teach connecting the Process Manager to the logistics network, same lesson as before ----
-        ItemStack processManagerItem = ModItems.PROCESS_MANAGER.toStack();
+        ItemStack processManagerItem = ModItems.PROCESS_MANAGER.get().getDefaultInstance();
         scene.overlay().showControls(util.vector().topOf(vaultLinkPos), Pointing.DOWN, 50)
                 .rightClick().withItem(processManagerItem);
         scene.idle(5);

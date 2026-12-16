@@ -11,11 +11,10 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "createimp:brass_scrap_bucket"
+          "name": "createimp:process_manager"
         }
       ],
       "rolls": 1.0
     }
-  ],
-  "random_sequence": "createimp:blocks/brass_scrap_bucket"
+  ]
 }

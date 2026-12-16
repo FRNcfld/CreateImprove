@@ -19,6 +19,17 @@ public final class StackCodec {
             stack -> new Dynamic<>(NbtOps.INSTANCE, stack.save(new CompoundTag()))
     );
 
+    public static final Codec<ItemStack> OPTIONAL_CODEC = Codec.PASSTHROUGH.xmap(
+            dynamic -> {
+                Object value = dynamic.convert(NbtOps.INSTANCE).getValue();
+                if (!(value instanceof CompoundTag tag) || tag.isEmpty()) {
+                    return ItemStack.EMPTY;
+                }
+                return ItemStack.of(tag);
+            },
+            stack -> new Dynamic<>(NbtOps.INSTANCE, stack.isEmpty() ? new CompoundTag() : stack.save(new CompoundTag()))
+    );
+
     private StackCodec() {
     }
 }

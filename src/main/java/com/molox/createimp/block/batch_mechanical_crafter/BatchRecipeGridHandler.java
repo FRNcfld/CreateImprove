@@ -14,9 +14,10 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.item.ItemStack;
+import com.simibubi.create.content.kinetics.crafter.MechanicalCraftingRecipe;
+import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.FireworkRocketRecipe;
-import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import org.apache.commons.lang3.tuple.Pair;
@@ -154,12 +155,12 @@ public class BatchRecipeGridHandler {
             result = world.getRecipeManager()
                     .getRecipeFor(RecipeType.CRAFTING, craftingInput, world)
                     .filter(r -> isRecipeAllowed(r, craftingInput))
-                    .map(r -> ((CraftingRecipe) r.value()).assemble(craftingInput, registryAccess))
+                    .map(r -> r.assemble(craftingInput, registryAccess))
                     .orElse(null);
         }
         if (result == null) {
             result = AllRecipeTypes.MECHANICAL_CRAFTING.find(craftingInput, world)
-                    .map(r -> r.value().assemble(craftingInput, registryAccess))
+                    .map(r -> r.assemble(craftingInput, registryAccess))
                     .orElse(null);
         }
         return result;
@@ -169,26 +170,22 @@ public class BatchRecipeGridHandler {
         items.calcStats();
         BatchCraftingInput singleInput = buildCraftingInput(items, 1);
 
-        RecipeHolder<CraftingRecipe> matchedRecipe = null;
+        CraftingRecipe matchedRecipe = null;
         RegistryAccess registryAccess = world.registryAccess();
 
         if (((Boolean) AllConfigs.server().recipes.allowRegularCraftingInCrafter.get())) {
-            var found = world.getRecipeManager()
+            matchedRecipe = world.getRecipeManager()
                     .getRecipeFor(RecipeType.CRAFTING, singleInput, world)
                     .filter(r -> isRecipeAllowed(r, singleInput))
                     .orElse(null);
-            if (found != null)
-                matchedRecipe = found;
         }
         if (matchedRecipe == null) {
-            var found = AllRecipeTypes.MECHANICAL_CRAFTING.find(singleInput, world).orElse(null);
-            if (found != null)
-                matchedRecipe = (RecipeHolder<CraftingRecipe>) (RecipeHolder<?>) found;
+            matchedRecipe = AllRecipeTypes.MECHANICAL_CRAFTING.<CraftingContainer, MechanicalCraftingRecipe>find(singleInput, world).orElse(null);
         }
         if (matchedRecipe == null)
             return null;
 
-        ItemStack singleResult = matchedRecipe.value().assemble(singleInput, registryAccess);
+        ItemStack singleResult = matchedRecipe.assemble(singleInput, registryAccess);
         if (singleResult.isEmpty())
             return null;
 
@@ -229,8 +226,8 @@ public class BatchRecipeGridHandler {
         return new BatchCraftResult(outputItems, batches);
     }
 
-    public static boolean isRecipeAllowed(RecipeHolder<CraftingRecipe> recipe, BatchCraftingInput craftingInput) {
-        if (recipe.value() instanceof FireworkRocketRecipe) {
+    public static boolean isRecipeAllowed(CraftingRecipe recipe, BatchCraftingInput craftingInput) {
+        if (recipe instanceof FireworkRocketRecipe) {
             int numItems = 0;
             for (int i = 0; i < craftingInput.size(); i++) {
                 if (!craftingInput.getItem(i).isEmpty()) numItems++;
@@ -270,35 +267,35 @@ public class BatchRecipeGridHandler {
             other.statsReady = false;
         }
 
-        public void write(CompoundTag nbt, HolderLookup.Provider registries) {
+        public void write(CompoundTag nbt) {
             ListTag gridNBT = new ListTag();
             this.grid.forEach((pair, stack) -> {
                 CompoundTag entry = new CompoundTag();
                 entry.putInt("x", pair.getKey());
                 entry.putInt("y", pair.getValue());
                 if (!stack.isEmpty()) {
-                    // com.molox.createimp.util.StackCodec.CODEC对count字段写死了[1,99]的范围限制（原版数据组件系统的硬限制，
-                    // 无法绕过配置修改），而本模组的产出物品数量不设上限，可能远超99。
-                    // 因此物品的身份/组件信息用count=1过codec保存，真实数量单独存成一个普通int字段，
-                    // 读取时再手动设置回去，完全绕开codec对count的校验。
-                    entry.put("item", stack.copyWithCount(1).saveOptional(registries));
+                    // 1.20.1 物品栈直接用 NBT 保存；真实数量单独存成一个 int 字段，
+                    // 兼容数量超过原版堆叠上限的产出物品。
+                    ItemStack single = stack.copy();
+                    single.setCount(1);
+                    entry.put("item", single.save(new CompoundTag()));
                     entry.putInt("count", stack.getCount());
                 } else {
-                    entry.put("item", stack.saveOptional(registries));
+                    entry.put("item", stack.save(new CompoundTag()));
                 }
                 gridNBT.add(entry);
             });
             nbt.put("Grid", (Tag) gridNBT);
         }
 
-        public static GroupedItems read(CompoundTag nbt, HolderLookup.Provider registries) {
+        public static GroupedItems read(CompoundTag nbt) {
             GroupedItems items = new GroupedItems();
             ListTag gridNBT = nbt.getList("Grid", 10);
             gridNBT.forEach(inbt -> {
                 CompoundTag entry = (CompoundTag) inbt;
                 int x = entry.getInt("x");
                 int y = entry.getInt("y");
-                ItemStack stack = ItemStack.parseOptional(registries, entry.getCompound("item"));
+                ItemStack stack = ItemStack.of(entry.getCompound("item"));
                 if (!stack.isEmpty() && entry.contains("count"))
                     stack.setCount(entry.getInt("count"));
                 items.grid.put(Pair.of(x, y), stack);

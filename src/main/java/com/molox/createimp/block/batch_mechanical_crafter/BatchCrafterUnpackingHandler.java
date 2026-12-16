@@ -1,6 +1,5 @@
 package com.molox.createimp.block.batch_mechanical_crafter;
 
-import com.simibubi.create.AllDataComponents;
 import com.simibubi.create.AllRecipeTypes;
 import com.simibubi.create.api.packager.unpacking.UnpackingHandler;
 import com.simibubi.create.content.logistics.BigItemStack;
@@ -13,8 +12,8 @@ import com.simibubi.create.infrastructure.config.AllConfigs;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -218,8 +217,7 @@ public enum BatchCrafterUnpackingHandler implements UnpackingHandler {
             if (!item.isEmpty())
                 ItemHandlerHelper.insertItemStacked(newContents, item, false);
         }
-        box.set(AllDataComponents.PACKAGE_CONTENTS,
-                ItemHelper.containerContentsFromHandler(newContents));
+        box.getOrCreateTag().put("Items", newContents.serializeNBT());
 
         boolean contentsEmpty = true;
         for (int i = 0; i < newContents.getSlots(); i++) {
@@ -241,7 +239,7 @@ public enum BatchCrafterUnpackingHandler implements UnpackingHandler {
             PackageOrderWithCrafts remaining = new PackageOrderWithCrafts(
                     orderContext.orderedStacks(),
                     List.of(new PackageOrderWithCrafts.CraftingEntry(entry.pattern(), entry.count() - maxBatches)));
-            if (PackageItem.hasOrderData(box)) {
+            if (PackageItem.hasFragmentData(box)) {
                 PackageItem.setOrder(box, PackageItem.getOrderId(box), PackageItem.getLinkIndex(box),
                         PackageItem.isFinalLink(box), PackageItem.getIndex(box), PackageItem.isFinal(box), remaining);
             } else {
@@ -255,7 +253,7 @@ public enum BatchCrafterUnpackingHandler implements UnpackingHandler {
 
     private static @Nullable PatternLayout findCraftingLayout(Level level, List<BigItemStack> pattern) {
         PatternLayout found = null;
-        RecipeHolder<?> matchedRecipe = null;
+        CraftingRecipe matchedRecipe = null;
         boolean matchedRegular = false;
 
         // 普通配方与最终合成阶段使用同一套配置和自动化过滤规则。
@@ -276,7 +274,7 @@ public enum BatchCrafterUnpackingHandler implements UnpackingHandler {
                     var recipe = level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, level)
                             .filter(holder -> BatchRecipeGridHandler.isRecipeAllowed(holder, input));
                     if (recipe.isEmpty()) continue;
-                    if (found != null && (!matchedRecipe.id().equals(recipe.get().id())
+                    if (found != null && (!matchedRecipe.getId().equals(recipe.get().getId())
                             || !samePlacement(found, candidate))) return null;
                     found = candidate;
                     matchedRecipe = recipe.get();
@@ -285,9 +283,9 @@ public enum BatchCrafterUnpackingHandler implements UnpackingHandler {
             }
         }
 
-        for (RecipeHolder<?> holder : level.getRecipeManager()
-                .getAllRecipesFor(AllRecipeTypes.MECHANICAL_CRAFTING.getType())) {
-            if (!(holder.value() instanceof MechanicalCraftingRecipe recipe)) continue;
+        RecipeType<MechanicalCraftingRecipe> mechanicalType = AllRecipeTypes.MECHANICAL_CRAFTING.getType();
+        for (MechanicalCraftingRecipe recipe : level.getRecipeManager()
+                .getAllRecipesFor(mechanicalType)) {
             int width = recipe.getWidth(), height = recipe.getHeight();
             if (width <= 0 || height <= 0 || recipe.getIngredients().size() != width * height) continue;
 
@@ -313,14 +311,14 @@ public enum BatchCrafterUnpackingHandler implements UnpackingHandler {
             for (List<Integer> encoding : encodings) {
                 PatternLayout candidate = matchRecipeEncoding(recipe, pattern, encoding);
                 if (candidate == null) continue;
-                if (found != null && (matchedRegular || !matchedRecipe.id().equals(holder.id())
+                if (found != null && (matchedRegular || !matchedRecipe.getId().equals(recipe.getId())
                         || !samePlacement(found, candidate))) {
                     // 包裹没有目标产物/配方 ID；不同配方或摆放结果均可解释时
                     // 无法确认用户原本选择的产物，不能凭配方遍历顺序猜测。
                     return null;
                 }
                 found = candidate;
-                matchedRecipe = holder;
+                matchedRecipe = recipe;
             }
         }
         return found;

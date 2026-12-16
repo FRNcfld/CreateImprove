@@ -51,8 +51,8 @@ public class BatchCrafterUnbakedGeometry implements IUnbakedGeometry<BatchCrafte
     @Override
     public BakedModel bake(IGeometryBakingContext context, ModelBaker baker,
                            Function<Material, TextureAtlasSprite> spriteGetter,
-                           ModelState modelState, ItemOverrides overrides) {
-        BakedModel baseModel = innerModel.bake(baker, innerModel, spriteGetter, modelState, true);
+                           ModelState modelState, ItemOverrides overrides, ResourceLocation modelLocation) {
+        BakedModel baseModel = innerModel.bake(baker, innerModel, spriteGetter, modelState, modelLocation, true);
         return new BatchCrafterCTBakedModel(baseModel, new BatchCrafterCTBehaviour());
     }
 

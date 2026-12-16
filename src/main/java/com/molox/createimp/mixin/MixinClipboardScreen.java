@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
-@Mixin(ClipboardScreen.class)
+@Mixin(value = ClipboardScreen.class, remap = false)
 public class MixinClipboardScreen {
 
     private static final ResourceLocation CLIPBOARD_FREQUENCY_TEXTURE =

@@ -100,8 +100,7 @@ public class BatchMechanicalCrafterBlockEntity extends KineticBlockEntity implem
         this.connectivity = new EdgeInteractionBehaviour((SmartBlockEntity) this,
                 BatchConnectedInputHandler::toggleConnection)
                 .connectivity(BatchConnectedInputHandler::shouldConnect)
-                .require(item -> item.builtInRegistryHolder().is(
-                        net.minecraftforge.common.Tags.Items.TOOLS_WRENCH));
+                .require(item -> com.simibubi.create.AllTags.AllItemTags.WRENCH.matches(item));
         behaviours.add(this.inserting);
         behaviours.add(this.connectivity);
     }
@@ -131,8 +130,8 @@ public class BatchMechanicalCrafterBlockEntity extends KineticBlockEntity implem
     }
 
     @Override
-    public void writeSafe(CompoundTag tag, HolderLookup.Provider registries) {
-        super.writeSafe(tag, registries);
+    public void writeSafe(CompoundTag tag) {
+        super.writeSafe(tag);
         if (this.input == null) return;
         CompoundTag inputNBT = new CompoundTag();
         this.input.write(inputNBT);
@@ -140,13 +139,13 @@ public class BatchMechanicalCrafterBlockEntity extends KineticBlockEntity implem
     }
 
     @Override
-    public void write(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
-        compound.put("Inventory", this.inventory.serializeNBT(registries));
+    protected void write(CompoundTag compound, boolean clientPacket) {
+        compound.put("Inventory", this.inventory.serializeNBT());
         CompoundTag inputNBT = new CompoundTag();
         this.input.write(inputNBT);
         compound.put("ConnectedInput", inputNBT);
         CompoundTag groupedItemsNBT = new CompoundTag();
-        this.groupedItems.write(groupedItemsNBT, registries);
+        this.groupedItems.write(groupedItemsNBT);
         compound.put("GroupedItems", groupedItemsNBT);
         compound.putString("Phase", this.phase.name());
         compound.putInt("CountDown", this.countDown);
@@ -155,7 +154,7 @@ public class BatchMechanicalCrafterBlockEntity extends KineticBlockEntity implem
         compound.putInt("PkgProgressEntryIndex", this.packageProgressEntryIndex);
         compound.putInt("PkgProgressEntryRemaining", this.packageProgressEntryRemaining);
         compound.putBoolean("PendingForcedStart", this.pendingForcedStart);
-        super.write(compound, registries, clientPacket);
+        super.write(compound, clientPacket);
         if (clientPacket && this.reRender) {
             compound.putBoolean("Redraw", true);
             this.reRender = false;
@@ -163,13 +162,12 @@ public class BatchMechanicalCrafterBlockEntity extends KineticBlockEntity implem
     }
 
     @Override
-    protected void read(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
+    protected void read(CompoundTag compound, boolean clientPacket) {
         Phase phaseBefore = this.phase;
         BatchRecipeGridHandler.GroupedItems before = this.groupedItems;
-        this.inventory.deserializeNBT(registries, compound.getCompound("Inventory"));
+        this.inventory.deserializeNBT(compound.getCompound("Inventory"));
         this.input.read(compound.getCompound("ConnectedInput"));
-        this.groupedItems = BatchRecipeGridHandler.GroupedItems.read(
-                compound.getCompound("GroupedItems"), registries);
+        this.groupedItems = BatchRecipeGridHandler.GroupedItems.read(compound.getCompound("GroupedItems"));
         this.phase = Phase.IDLE;
         String name = compound.getString("Phase");
         for (Phase phase : Phase.values()) {
@@ -182,7 +180,7 @@ public class BatchMechanicalCrafterBlockEntity extends KineticBlockEntity implem
         this.packageProgressEntryIndex = compound.getInt("PkgProgressEntryIndex");
         this.packageProgressEntryRemaining = compound.contains("PkgProgressEntryRemaining") ? compound.getInt("PkgProgressEntryRemaining") : -1;
         this.pendingForcedStart = compound.getBoolean("PendingForcedStart");
-        super.read(compound, registries, clientPacket);
+        super.read(compound, clientPacket);
         if (!clientPacket) return;
         if (compound.contains("Redraw"))
             this.level.sendBlockUpdated(this.getBlockPos(), this.getBlockState(), this.getBlockState(), 16);
@@ -202,7 +200,7 @@ public class BatchMechanicalCrafterBlockEntity extends KineticBlockEntity implem
     @Override
     public void invalidate() {
         super.invalidate();
-        this.invalidateCapabilities();
+        this.invalidateCaps();
     }
 
     public int getCountDownSpeed() {
@@ -543,7 +541,7 @@ public class BatchMechanicalCrafterBlockEntity extends KineticBlockEntity implem
         this.reRender = true;
         this.sendData();
         this.invCap = null;
-        this.invalidateCapabilities();
+        this.invalidateCaps();
         // 连接关系变化（合成器加入或离开阵列）可能让原本因为"区域不够大"
         // 被拒绝、原样留在打包机内的带合成表包裹，现在恰好有了一块足够的
         // 配方矩形区域——复用现有的链条范围重试机制，让相邻打包机重新尝试

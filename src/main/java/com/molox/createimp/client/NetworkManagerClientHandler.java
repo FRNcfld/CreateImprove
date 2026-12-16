@@ -1,4 +1,6 @@
 package com.molox.createimp.client;
+
+import com.molox.createimp.network.NetworkDistributor;
 import com.molox.createimp.item.ItemData;
 
 import com.molox.createimp.CreateImp;
@@ -189,7 +191,7 @@ public class NetworkManagerClientHandler {
         if (!mc.options.keyUse.isDown()) {
             int threshold = CreateImp.getConfig().networkManagerConfig.longPressThreshold;
             if (longPressTicks < threshold) {
-                net.neoforged.neoforge.network.PacketDistributor.sendToServer(
+                NetworkDistributor.sendToServer(
                         new ApplyNetworkPacket(longPressHand, longPressPos, longPressClickLocation, false));
             }
             cancelLongPress();

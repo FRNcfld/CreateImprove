@@ -4,15 +4,10 @@ import com.molox.createimp.CreateImp;
 import com.molox.createimp.block.redstone_link_router.RedstoneLinkRouterBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /**
  * 客户端关闭路由器界面时（无论是 ESC 还是右下角确认键）把当前编辑状态整体打包
@@ -30,7 +25,7 @@ public record SaveRedstoneLinkRouterDataPacket(
 
     public static final StreamCodec<RegistryFriendlyByteBuf, SaveRedstoneLinkRouterDataPacket> STREAM_CODEC =
             StreamCodec.composite(
-                    BlockPos.STREAM_CODEC, SaveRedstoneLinkRouterDataPacket::pos,
+                    StreamCodecs.BLOCK_POS, SaveRedstoneLinkRouterDataPacket::pos,
                     ByteBufCodecs.COMPOUND_TAG, SaveRedstoneLinkRouterDataPacket::data,
                     SaveRedstoneLinkRouterDataPacket::new
             );
@@ -47,7 +42,7 @@ public record SaveRedstoneLinkRouterDataPacket(
             if (!level.isLoaded(packet.pos())) {
                 return;
             }
-            if (!player.canInteractWithBlock(packet.pos(), 20.0)) {
+            if (!com.molox.createimp.util.InteractionHelper.canInteract(player, packet.pos(), 20.0)) {
                 return;
             }
             BlockEntity be = level.getBlockEntity(packet.pos());

@@ -13,7 +13,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.neoforged.neoforge.network.PacketDistributor;
+import com.molox.createimp.network.NetworkDistributor;
 
 public class WorkWarehouseScreen extends AbstractSimiScreen {
 
@@ -106,7 +106,7 @@ public class WorkWarehouseScreen extends AbstractSimiScreen {
 
     @Override
     public void removed() {
-        PacketDistributor.sendToServer(new SaveWorkWarehouseAddressPacket(pos, addressBox.getValue()));
+        NetworkDistributor.sendToServer(new SaveWorkWarehouseAddressPacket(pos, addressBox.getValue()));
         super.removed();
     }
 }
