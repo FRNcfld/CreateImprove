@@ -1,5 +1,6 @@
 package com.molox.createimp.util;
 
+import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DynamicOps;
 import net.minecraft.core.HolderLookup;
@@ -7,6 +8,7 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.RegistryOps;
+import net.minecraftforge.fluids.FluidStack;
 
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -18,6 +20,11 @@ import java.util.Set;
  * 不包含这两个类），负责在 NBT Tag 与 DFU Codec 之间转换。
  */
 public final class CodecUtils {
+
+    /** 等价于 1.20.5+ 的 FluidStack.OPTIONAL_CODEC：空流体栈编码为空值，解码还原为 EMPTY。 */
+    public static final Codec<FluidStack> OPTIONAL_FLUID_STACK =
+            Codec.either(FluidStack.CODEC, Codec.unit(FluidStack.EMPTY))
+                    .xmap(either -> either.map(stack -> stack, stack -> stack), Either::left);
 
     private CodecUtils() {
     }

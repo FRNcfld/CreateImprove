@@ -3,6 +3,8 @@ package com.molox.createimp.screen;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.molox.createimp.CreateImp;
+import com.molox.createimp.compat.fluidlogistics.FluidLogisticsCompat;
+import com.molox.createimp.compat.fluidlogistics.TemplateFluidDisplayHelper;
 import com.molox.createimp.block.process_manager.ProcessManagerBlockEntity;
 import com.molox.createimp.block.process_manager.ProcessManagerHistoryEntry;
 import com.molox.createimp.block.work_warehouse.WorkWarehouseBlockEntity;
@@ -563,7 +565,9 @@ public class ProcessManagerScreen extends AbstractSimiScreen {
 
         pose.pushPose();
         pose.translate(0.0f, 0.0f, 190.0f);
-        String text = formatItemCount(amount);
+        String text = (FluidLogisticsCompat.isLoaded() && TemplateFluidDisplayHelper.isVirtualFluidDisplay(product))
+                ? TemplateFluidDisplayHelper.formatStorageAmount(amount)
+                : formatItemCount(amount);
         drawCountText(graphics, x, y, text);
         pose.popPose();
     }

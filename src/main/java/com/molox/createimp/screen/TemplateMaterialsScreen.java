@@ -3,6 +3,8 @@ package com.molox.createimp.screen;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.molox.createimp.CreateImp;
+import com.molox.createimp.compat.fluidlogistics.FluidLogisticsCompat;
+import com.molox.createimp.compat.fluidlogistics.TemplateFluidDisplayHelper;
 import com.molox.createimp.client.ClientWorkWarehouseAvailabilityCache;
 import com.molox.createimp.network.RequestWorkWarehouseAvailabilityPacket;
 import com.molox.createimp.item.TemplateOrderTokenHelper;
@@ -574,7 +576,9 @@ public class TemplateMaterialsScreen extends AbstractSimiScreen {
 
         pose.pushPose();
         pose.translate(0.0f, 0.0f, 190.0f);
-        String text = formatItemCount(entry.count);
+        String text = (FluidLogisticsCompat.isLoaded() && TemplateFluidDisplayHelper.isVirtualFluidDisplay(entry.stack))
+                ? TemplateFluidDisplayHelper.formatStorageAmount(entry.count)
+                : formatItemCount(entry.count);
         drawCountText(graphics, x, y, text, color);
         pose.popPose();
     }

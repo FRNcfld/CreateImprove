@@ -9,9 +9,11 @@ displayName="${mod_name}"
 description='''
 This mod adds a series of features and tools that enhance the Create mod experience.
 本模组添加了诸多功能或工具以改善机械动力模组体验。
+1.20.1 Forge port by FRNc.
+本模组的 1.20.1 Forge 版本由 FRNc 移植。
 '''
 logoFile="icon.png"
-authors="MoloX"
+authors="MoloX, FRNc"
 
 [[dependencies.${mod_id}]]
 modId="forge"
@@ -54,6 +56,20 @@ mandatory=false
 versionRange="*"
 ordering="NONE"
 side="CLIENT"
+
+[[dependencies.${mod_id}]]
+modId="extra_gauges"
+mandatory=false
+versionRange="*"
+ordering="NONE"
+side="CLIENT"
+
+[[dependencies.${mod_id}]]
+modId="createadditionallogistics"
+mandatory=false
+versionRange="*"
+ordering="NONE"
+side="BOTH"
 
 [[dependencies.${mod_id}]]
 modId="fluidlogistics"

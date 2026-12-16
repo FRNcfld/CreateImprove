@@ -29,7 +29,9 @@ import com.molox.createimp.client.BatchCrafterUnbakedGeometry;
 import com.simibubi.create.foundation.item.ItemDescription;
 import com.simibubi.create.foundation.item.TooltipModifier;
 import dev.engine_room.flywheel.lib.visualization.SimpleBlockEntityVisualizer;
+import com.molox.createimp.compat.fluidlogistics.FluidLogisticsCompat;
 import me.shedaniel.autoconfig.AutoConfig;
+import me.shedaniel.autoconfig.gui.registry.GuiRegistry;
 import net.createmod.catnip.lang.FontHelper;
 import net.createmod.catnip.platform.CatnipServices;
 import net.createmod.ponder.foundation.PonderIndex;
@@ -51,10 +53,14 @@ import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 
+import java.lang.reflect.Field;
+import java.util.List;
+
 public class CreateImpClient {
 
     public CreateImpClient() {
         IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
+        registerClientConfigVisibilityRules();
         ModLoadingContext.get().registerExtensionPoint(ConfigScreenHandler.ConfigScreenFactory.class,
                 () -> new ConfigScreenHandler.ConfigScreenFactory((minecraft, screen) ->
                         AutoConfig.getConfigScreen(CreateImpConfig.class, screen).get()));
@@ -70,6 +76,32 @@ public class CreateImpClient {
         MinecraftForge.EVENT_BUS.addListener(EventPriority.HIGH, CreateImpClient::onRightClickBlock);
         MinecraftForge.EVENT_BUS.addListener(EventPriority.HIGH, CreateImpClient::onRightClickBlockTemplatePanel);
         MinecraftForge.EVENT_BUS.addListener(TemplateOrderTooltipHandler::onItemTooltip);
+    }
+
+    /**
+     * Cloth Config 的 {@code Excluded} 注解是静态的，无法依据已装模组版本
+     * 动态生效。这里在客户端构建配置界面时过滤旧流体打包机去重开关；字段
+     * 本身仍保留在配置数据中，以兼容已有配置文件并避免影响其它流包配置项
+     * 或普通 Create 打包机的独立修复开关。
+     * <p>
+     * 放在纯客户端类里，避免通用入口类 {@link CreateImp} 加载时牵连 Cloth
+     * Config 的客户端 GUI 注册表类型。
+     */
+    private static void registerClientConfigVisibilityRules() {
+        GuiRegistry registry = AutoConfig.getGuiRegistry(CreateImpConfig.class);
+        registry.registerPredicateTransformer(
+                (entries, i18n, field, config, defaults, access) ->
+                        isLegacyFluidPackagerFixField(field)
+                                && !FluidLogisticsCompat.shouldShowLegacyDuplicatePromiseFixOption()
+                                ? List.of()
+                                : entries,
+                CreateImpClient::isLegacyFluidPackagerFixField
+        );
+    }
+
+    private static boolean isLegacyFluidPackagerFixField(Field field) {
+        return field.getDeclaringClass() == CreateImpConfig.ModCompatConfig.FluidLogisticsCompatConfig.class
+                && field.getName().equals("fixFluidPackagerDuplicatePromiseConsumption");
     }
 
     private static void onClientSetup(FMLClientSetupEvent event) {

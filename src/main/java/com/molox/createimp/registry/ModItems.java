@@ -2,6 +2,7 @@ package com.molox.createimp.registry;
 
 import com.molox.createimp.CreateImp;
 import com.molox.createimp.item.NetworkManagerItem;
+import com.molox.createimp.item.TemplateFluidTokenItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraftforge.registries.DeferredRegister;
@@ -49,4 +50,8 @@ public class ModItems {
 
     public static final RegistryObject<BlockItem> REDSTONE_LINK_ROUTER =
             ITEMS.register("redstone_link_router", () -> new BlockItem(ModBlocks.REDSTONE_LINK_ROUTER.get(), new Item.Properties()));
+
+    public static final RegistryObject<TemplateFluidTokenItem> TEMPLATE_FLUID_TOKEN =
+            ITEMS.register("template_fluid_token",
+                    () -> new TemplateFluidTokenItem(new Item.Properties().stacksTo(64)));
 }

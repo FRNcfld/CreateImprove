@@ -16,10 +16,12 @@
     "MixinPackagerBlock",
     "MixinPackagerBlockEntity",
     "MixinPackagerArrivalDedup",
+    "MixinFluidPackagerArrivalDedup",
     "MixinPackageOrderRequestPacket",
     "MixinLogisticsManager",
     "MixinLogisticalStockRequestPacket",
     "MixinInventorySummaryTemplateGuard",
+    "MixinPackagerFluidCache",
     "MixinStockTickerInteractionHandler",
     "MixinRedstoneRequesterBlockEntity"
   ],

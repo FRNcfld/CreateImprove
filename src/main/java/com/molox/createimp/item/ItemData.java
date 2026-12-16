@@ -2,6 +2,7 @@ package com.molox.createimp.item;
 
 import com.molox.createimp.block.template_panel.TemplatePanelBlock;
 import com.molox.createimp.block.template_panel.TemplatePanelPosition;
+import com.molox.createimp.util.CodecUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -24,6 +25,7 @@ public final class ItemData {
     private static final String SELECTED = "CreateImpSelected";
     private static final String SEARCH = "CreateImpSearch";
     private static final String TEMPLATE_TARGET = "CreateImpTemplateTarget";
+    private static final String TEMPLATE_FLUID = "CreateImpTemplateFluid";
 
     private ItemData() {
     }
@@ -171,5 +173,23 @@ public final class ItemData {
         }
         tag.put("ingredients", ingredients);
         stack.getOrCreateTag().put(TEMPLATE_TARGET, tag);
+    }
+
+    public static TemplateFluidContent getFluidContent(ItemStack stack) {
+        CompoundTag tag = stack.getTagElement(TEMPLATE_FLUID);
+        if (tag == null) {
+            return TemplateFluidContent.empty();
+        }
+        return CodecUtils.decode(TemplateFluidContent.CODEC, null, tag)
+                .orElse(TemplateFluidContent.empty());
+    }
+
+    public static void setFluidContent(ItemStack stack, TemplateFluidContent content) {
+        if (content == null || content.isEmpty()) {
+            stack.removeTagKey(TEMPLATE_FLUID);
+            return;
+        }
+        CodecUtils.encode(TemplateFluidContent.CODEC, null, content)
+                .ifPresent(encoded -> stack.getOrCreateTag().put(TEMPLATE_FLUID, encoded));
     }
 }

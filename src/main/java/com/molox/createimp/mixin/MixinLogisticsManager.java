@@ -4,6 +4,8 @@ import com.molox.createimp.CreateImp;
 import com.molox.createimp.block.template_panel.TemplateMaterialCalculator;
 import com.molox.createimp.block.work_warehouse.WorkWarehouseBlockEntity;
 import com.molox.createimp.block.work_warehouse.WorkWarehouseNetworkHelper;
+import com.molox.createimp.compat.fluidlogistics.FluidLogisticsCompat;
+import com.molox.createimp.compat.fluidlogistics.TemplateFluidDisplayHelper;
 import com.molox.createimp.item.TemplateOrderTarget;
 import com.molox.createimp.item.TemplateOrderTokenHelper;
 import com.molox.createimp.util.PackagerSignAddressHelper;
@@ -152,7 +154,14 @@ public abstract class MixinLogisticsManager {
         return linkGroup.get(index);
     }
 
+    /**
+     * 出库地址过滤功能对这个候选打包机是否生效：流体打包机套用独立的
+     * "流体打包机出库地址过滤"开关，其余套用原有的开关。
+     */
     private static boolean createimp$addressFilterEnabledFor(PackagerBlockEntity packager) {
+        if (FluidLogisticsCompat.isLoaded() && TemplateFluidDisplayHelper.isFluidPackager(packager)) {
+            return CreateImp.getConfig().modCompatConfig.fluidLogisticsCompat.fluidPackagerAddressFilterEnabled;
+        }
         return CreateImp.getConfig().functionConfig.featureToggles.packagerAddressFilterEnabled;
     }
 }

@@ -6,6 +6,10 @@ import com.molox.createimp.block.template_panel.TemplatePanelBehaviour;
 import com.molox.createimp.block.template_panel.TemplatePanelConnection;
 import com.molox.createimp.block.template_panel.TemplatePanelConnectionHandler;
 import com.molox.createimp.block.template_panel.TemplatePanelPosition;
+import com.molox.createimp.compat.cybergoggles.CyberGogglesCompat;
+import com.molox.createimp.compat.extragauges.ExtraGaugesCompat;
+import com.molox.createimp.compat.fluidlogistics.FluidLogisticsCompat;
+import com.molox.createimp.compat.fluidlogistics.TemplateFluidDisplayHelper;
 import com.molox.createimp.network.TemplatePanelConfigurationPacket;
 import com.molox.createimp.registry.ModItems;
 import com.simibubi.create.AllRecipeTypes;
@@ -50,6 +54,16 @@ public class TemplatePanelScreen extends AbstractSimiScreen {
     private static final net.minecraft.resources.ResourceLocation DEMAND_MODE_ICON =
             new net.minecraft.resources.ResourceLocation(
                     com.molox.createimp.CreateImp.MODID, "textures/gui/demand_request_button.png");
+    /**
+     * 动力合成表过大无法逐格渲染时使用的遮盖贴图，直接复用额外仪表自带的
+     * 同一张贴图（其资源包内已经包含这张图，不需要我们自己再打包一份）。
+     * 这个字段只会在 {@link #tooLargeToRender} 判定为 true 时才会被用于绘制，
+     * 赛博护目镜也可以启用大尺寸动力合成配方，但不提供这张贴图；赛博单独
+     * 安装时会改用纯色遮盖层（见 {@link #renderLargeRecipePlaceholder}）。
+     */
+    private static final net.minecraft.resources.ResourceLocation LARGE_RECIPE_PLACEHOLDER_TEXTURE =
+            new net.minecraft.resources.ResourceLocation(
+                    ExtraGaugesCompat.MODID, "textures/gui/auto_crafting_gauge.png");
     private AddressEditBox addressBox;
     private IconButton confirmButton;
     private IconButton deleteButton;
@@ -311,8 +325,12 @@ public class TemplatePanelScreen extends AbstractSimiScreen {
             boolean tooLargeToRender = this.availableMechanicalRecipe != null
                     && Math.max(this.availableMechanicalRecipe.getWidth(), this.availableMechanicalRecipe.getHeight()) > 3;
             if (tooLargeToRender) {
-                this.renderLargeRecipePlaceholder(graphics, x, y);
-                this.showLargeRecipeTooltip(graphics, mouseX, mouseY);
+                if (CyberGogglesCompat.isLargeCraftingEnabled()) {
+                    this.renderCyberLargeRecipe(graphics, mouseX, mouseY);
+                } else {
+                    this.renderLargeRecipePlaceholder(graphics, x, y);
+                    this.showLargeRecipeTooltip(graphics, mouseX, mouseY);
+                }
             } else {
                 for (BigItemStack itemStack : this.craftingIngredients) {
                     this.renderInputItem(graphics, slot++, itemStack, mouseX, mouseY);
@@ -361,9 +379,60 @@ public class TemplatePanelScreen extends AbstractSimiScreen {
         }
     }
 
-    /** 动力合成表过大无法逐格渲染时使用纯色遮盖层，并保留悬停提示。 */
+    /**
+     * 额外仪表提供了对应的占位贴图；赛博护目镜单独安装时不应引用该资源，
+     * 因此使用同尺寸的纯色遮盖层，并保留悬停提示展示完整材料信息。
+     */
     private void renderLargeRecipePlaceholder(GuiGraphics graphics, int x, int y) {
+        if (ExtraGaugesCompat.isLoaded()) {
+            graphics.blit(LARGE_RECIPE_PLACEHOLDER_TEXTURE, x + 56, y + 23, 0, 0, 79, 72);
+            return;
+        }
         graphics.fill(x + 56, y + 23, x + 135, y + 95, 0xC0202020);
+    }
+
+    /**
+     * 赛博护目镜单独安装时，模板仪表按赛博原版工厂仪表的规则显示大配方：
+     * 在九宫格中列出合并后的材料及使用次数，鼠标悬停时由赛博自己的提示组件
+     * 展示完整宽×高配方表。
+     */
+    private void renderCyberLargeRecipe(GuiGraphics graphics, int mouseX, int mouseY) {
+        List<BigItemStack> totals = new ArrayList<>();
+        for (BigItemStack ingredient : this.craftingIngredients) {
+            if (ingredient.stack.isEmpty()) {
+                continue;
+            }
+            BigItemStack existing = null;
+            for (BigItemStack total : totals) {
+                if (ItemStack.isSameItemSameTags(total.stack, ingredient.stack)) {
+                    existing = total;
+                    break;
+                }
+            }
+            if (existing == null) {
+                totals.add(new BigItemStack(ingredient.stack.copyWithCount(1), 1));
+            } else {
+                existing.count++;
+            }
+        }
+
+        for (int slot = 0; slot < Math.min(totals.size(), 9); slot++) {
+            BigItemStack total = totals.get(slot);
+            int inputX = this.guiLeft + 68 + slot % 3 * 20;
+            int inputY = this.guiTop + 28 + slot / 3 * 20;
+            graphics.renderItem(total.stack, inputX, inputY);
+            graphics.renderItemDecorations(this.font, total.stack, inputX, inputY, Integer.toString(total.count));
+        }
+
+        int areaX = this.guiLeft + 68 - 2;
+        int areaY = this.guiTop + 28 - 2;
+        if (mouseX < areaX || mouseX >= areaX + 62 || mouseY < areaY || mouseY >= areaY + 62) {
+            return;
+        }
+        List<Component> tooltip = new ArrayList<>();
+        List<ItemStack> arrangement = this.craftingIngredients.stream().map(entry -> entry.stack).toList();
+        CyberGogglesCompat.addLargeRecipeTooltip(arrangement, this.availableMechanicalRecipe.getWidth(), tooltip);
+        graphics.renderComponentTooltip(this.font, tooltip, mouseX, mouseY);
     }
 
     private void renderInputItem(GuiGraphics graphics, int slot, BigItemStack itemStack, int mouseX, int mouseY) {
@@ -459,7 +528,19 @@ public class TemplatePanelScreen extends AbstractSimiScreen {
                 net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK.value(), 1.0f, 0.25f));
     }
 
+    /**
+     * 判断一个连接/产出的过滤物是不是流体包裹的虚拟流体过滤物，只有这样才
+     * 需要把数量按流体单位（mB/B/KB）展示和调整，其余情况（普通物品）行为
+     * 完全不变。
+     */
+    private static boolean createimp$isFluidStack(ItemStack stack) {
+        return FluidLogisticsCompat.isLoaded() && TemplateFluidDisplayHelper.isVirtualFluidDisplay(stack);
+    }
+
     private static String createimp$formatAmount(ItemStack stack, int count) {
+        if (createimp$isFluidStack(stack)) {
+            return TemplateFluidDisplayHelper.formatStorageAmount(count);
+        }
         return "" + count;
     }
 
@@ -481,14 +562,24 @@ public class TemplatePanelScreen extends AbstractSimiScreen {
                 if (itemStack.stack.isEmpty()) {
                     return true;
                 }
-                itemStack.count = Mth.clamp((int) (itemStack.count + Math.signum(scrollY) * (hasShiftDown() ? 10 : 1)), 1, 64);
+                if (createimp$isFluidStack(itemStack.stack)) {
+                    itemStack.count = TemplateFluidDisplayHelper.adjustFluidAmount(itemStack.count,
+                            scrollY > 0, hasShiftDown(), hasControlDown(), 1, TemplateFluidDisplayHelper.maxFluidAmount());
+                } else {
+                    itemStack.count = Mth.clamp((int) (itemStack.count + Math.signum(scrollY) * (hasShiftDown() ? 10 : 1)), 1, 64);
+                }
                 return true;
             }
         }
         int outputX = x + 160;
         int outputY = y + 48;
         if (mouseX >= outputX && mouseX < outputX + 16 && mouseY >= outputY && mouseY < outputY + 16) {
-            this.outputConfig.count = Mth.clamp((int) (this.outputConfig.count + Math.signum(scrollY) * (hasShiftDown() ? 10 : 1)), 1, 64);
+            if (createimp$isFluidStack(this.outputConfig.stack)) {
+                this.outputConfig.count = TemplateFluidDisplayHelper.adjustFluidAmount(this.outputConfig.count,
+                        scrollY > 0, hasShiftDown(), hasControlDown(), 1, TemplateFluidDisplayHelper.maxFluidAmount());
+            } else {
+                this.outputConfig.count = Mth.clamp((int) (this.outputConfig.count + Math.signum(scrollY) * (hasShiftDown() ? 10 : 1)), 1, 64);
+            }
             return true;
         }
         return super.mouseScrolled(mouseX, mouseY, scrollY);
@@ -554,6 +645,11 @@ public class TemplatePanelScreen extends AbstractSimiScreen {
                     return itemsUsed.size() >= itemsToUse.size();
                 }).findAny().orElse(null);
         if (this.availableCraftingRecipe != null) {
+            return;
+        }
+        // 额外仪表存在时沿用其已实现的兼容；否则仅在赛博护目镜明确启用该
+        // 功能时搜索动力合成表。赛博关闭开关时不会进入这里。
+        if (!ExtraGaugesCompat.isLoaded() && !CyberGogglesCompat.isLargeCraftingEnabled()) {
             return;
         }
         RecipeType<MechanicalCraftingRecipe> mechanicalType = AllRecipeTypes.MECHANICAL_CRAFTING.getType();

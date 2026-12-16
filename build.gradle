@@ -137,7 +137,7 @@ dependencies {
     runtimeOnly(fg.deobf("dev.engine-room.flywheel:flywheel-forge-${minecraft_version}:${flywheel_version}"))
     // Registrate is supplied by Create's JarJar at runtime. Resolve it from a
     // local jar because the public Maven hosts are extremely slow here.
-    compileOnly fg.deobf(files("libs/Registrate-MC1.20-1.3.3.jar"))
+    compileOnly files("libs/Registrate-MC1.20-1.3.3.jar")
 
     // Cloth Config is required at runtime by the config UI.
     implementation fg.deobf("me.shedaniel.cloth:cloth-config-forge:${cloth_config_version}")
@@ -154,11 +154,12 @@ dependencies {
     // Jade compat (optional, runtime only).
     compileOnly fg.deobf("maven.modrinth:jade:${jade_version}")
 
-    // Create: FluidLogistics (1.20.1 Forge). Reserved for future compatibility;
-    // no integration code currently depends on it, so it is only kept on the
-    // compile classpath. Loading it in the dev runtime is unnecessary and the
-    // mod list has been removed from runtimeOnly to avoid JPMS package conflicts.
+    // Create: FluidLogistics (1.20.1 Forge). Optional dependency; present at
+    // compile time only if the mod is installed at runtime (all references are
+    // guarded by FluidLogisticsCompat.isLoaded()). Kept in the dev runtime so
+    // the compatibility layer can actually be exercised during testing.
     compileOnly fg.deobf("maven.modrinth:createfluidlogistic:${fluidlogistics_version}")
+    runtimeOnly fg.deobf("maven.modrinth:createfluidlogistic:${fluidlogistics_version}")
 
     // Create: Cyber Goggles (1.20.1 Forge). Reserved for future integration;
     // no integration code currently depends on it. It must NOT be on the dev
